@@ -54,7 +54,7 @@
 		},
 		{
 			"files": [
-				"tests/e2e/**/*.mjs"
+				"tests/e2e/**/*.mjs", "docs/extension-page/*.mjs"
 			],
 			"extends": [
 				"wikimedia/server"

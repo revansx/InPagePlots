@@ -1,0 +1,51 @@
+<inpageplot type="bar" title="Tickets closed per quarter" ylabel="Tickets">
+Quarter,Team A,Team B
+Q1 2026,12,9
+Q2 2026,15,11
+Q3 2026,9,14
+Q4 2026,18,13
+</inpageplot>
+<inpageplot type="bar" horizontal stacked title="Hours by activity" ylabel="Hours">
+Site,Maintenance,Operations,Training
+North,120,340,40
+South,95,410,55
+East,150,280,30
+West,80,360,65
+</inpageplot>
+<inpageplot type="line" title="Pump pressure" ylabel="Pressure (bar)" ymin="3" smooth>
+Day,Pump 1,Pump 2
+Mon,4.2,3.8
+Tue,4.5,3.9
+Wed,4.1,4.4
+Thu,4.8,4.2
+Fri,4.6,4.7
+Sat,4.0,4.1
+Sun,4.3,3.9
+</inpageplot>
+<inpageplot type="area" stacked="percent" title="Storage by type" ylabel="Share of total">
+Month,Images,Documents,Video
+Jan,40,35,25
+Feb,38,34,28
+Mar,35,30,35
+</inpageplot>
+<inpageplot type="bar" lines="Target,Cost" y2="Cost" ylabel="Units" y2label="Cost (USD)" title="Production">
+Month,Built,Target,Cost
+Jan,120,130,5400
+Feb,135,130,6100
+Mar,128,140,5900
+</inpageplot>
+<inpageplot type="pie" title="Requests by region" labels>
+Region,Requests
+Europe,420
+Americas,380
+Asia,290
+Africa,90
+Oceania,60
+</inpageplot>
+<inpageplot type="donut" title="Open issues by severity" explode="Critical" start="90" shadow>
+Severity,Issues
+Critical,3
+High,11
+Medium,24
+Low,40
+</inpageplot>
