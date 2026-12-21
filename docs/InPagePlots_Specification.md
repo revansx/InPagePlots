@@ -424,7 +424,7 @@ None of these block v1, but each needs to be stated in the documentation.
 
 ## Testing and acceptance criteria
 
-Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the current stable release, each with the Chameleon and Vector 2022 skins, in the desktop browsers listed above, and for display items also in mobile Safari and Chrome.
+Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the current stable release, each with the Chameleon and Vector 2022 skins, in the desktop browsers listed above, and for display items also in mobile Safari and Chrome. Every item that a browser can check is checked by the headless browser walkthrough (see "Headless browser testing" below), and the walkthrough passes in full.
 
 **Acceptance criteria**
 
@@ -462,6 +462,16 @@ Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the 
 - QUnit: building the ECharts option object from a `PlotSpec` for each chart type and option; the narrow-width layout rules; number formatting; escaping in tooltips and labels.
 - Code style: MediaWiki's standard PHP and JavaScript lint configurations.
 - Browser walkthrough (`tests/e2e/`): headless Chromium through Playwright, against a wiki with the test pages in `tests/e2e/pages/`. It checks the acceptance criteria that need a browser, on Chameleon and Vector 2022, in iPhone and Android phone emulation, without JavaScript, and with fifty charts on a phone with the CPU slowed 4×. It saves nothing to the wiki.
+
+**Headless browser testing (required)**
+
+The tests above that run in Node check the code in isolation, with MediaWiki's browser environment stood in for. Only a real browser loading a real wiki page shows whether charts are actually drawn: that ResourceLoader delivers and runs the module, that the chart HTML, styles and script fit together in the skin, and that what the reader sees matches the data. The walkthrough found a bug that every other test passed: a missing module dependency meant no chart was drawn on any real page.
+
+- **Required, not optional.** No change is finished, and no release is tagged, until the browser walkthrough passes in full against a wiki running the changed code. This applies to every change to PHP, JavaScript, styles, messages, `extension.json` or the bundled ECharts build.
+- **Against the real wiki setup.** The walkthrough runs against a wiki with the extension installed the way it will be used (on the development VM, meza with Semantic MediaWiki), with the test pages from `tests/e2e/pages/` in place, after PHP-FPM has been reloaded and the page purged. It loads pages over HTTP like a reader, not through a test harness.
+- **New behaviour gets a browser check.** A change that adds or alters something a reader can see or do adds a check for it to the walkthrough, as well as unit tests.
+- **Screenshots are looked at.** The checks confirm the chart state and page markup; they do not judge whether a chart looks right. The screenshots the walkthrough saves (desktop, phone, print, no JavaScript) are reviewed by a person after any change that affects drawing or layout.
+- **Limits.** Headless Chromium does not stand in for Safari, Firefox or Edge, for real phones, or for a screen reader. Those remain manual checks before 1.0.0 (see the status below). Playwright can also drive Firefox and WebKit, which may be added to the walkthrough later where the VM can run them.
 
 **Status on Dec 21, 2026**
 
