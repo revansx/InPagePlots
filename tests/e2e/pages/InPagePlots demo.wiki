@@ -47,7 +47,7 @@ Gamma,4,6
 </inpageplot>
 
 == Smooth line with a gap ==
-<inpageplot type="line" smooth title="Smooth line with a gap" legend="right" unit=" kg" decimals="1">
+<inpageplot type="line" smooth title="Smooth line with a gap" legend="right" unit="kg" decimals="1">
 Day,North,South
 Mon,1.5,2
 Tue,,2.5

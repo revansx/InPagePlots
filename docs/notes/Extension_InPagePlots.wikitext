@@ -131,7 +131,7 @@ Attribute names and values are case-insensitive, except for text such as titles 
 |-
 | <code>labels</code> || all || yes/no: show the value on each bar, point or slice || <code>no</code>
 |-
-| <code>unit</code> || all || text shown after values, for example <code>%</code> or <code>&nbsp;kg</code>; kept exactly as written, including a leading space || none
+| <code>unit</code> || all || text shown after values, for example <code>%</code> or <code>kg</code>. A unit that starts with a letter is separated from the number by a space (4.2&nbsp;bar); other units follow it directly (45%, 90°) || none
 |-
 | <code>decimals</code> || all || 0 to 6: decimals shown in labels and tooltips || as entered
 |-

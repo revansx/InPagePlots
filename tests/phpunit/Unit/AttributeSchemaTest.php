@@ -32,7 +32,12 @@ class AttributeSchemaTest extends MediaWikiUnitTestCase {
 			'int bounds' => [ 'start', '359', 359 ],
 			'number' => [ 'ymin', '-2.5e3', -2500.0 ],
 			'text trimmed' => [ 'title', '  Hello <b>  ', 'Hello <b>' ],
-			'unit kept exactly' => [ 'unit', ' kg', ' kg' ],
+			'unit with leading space kept' => [ 'unit', ' kg', ' kg' ],
+			'letter unit gets a space' => [ 'unit', 'kg', ' kg' ],
+			'non-Latin letter unit gets a space' => [ 'unit', 'µs', ' µs' ],
+			'percent unit gets no space' => [ 'unit', '%', '%' ],
+			'degree unit gets no space' => [ 'unit', '°', '°' ],
+			'currency symbol gets no space' => [ 'unit', '€', '€' ],
 			'names' => [ 'y2', ' Cost , Price ,, ', [ 'Cost', 'Price' ] ],
 			'colors' => [ 'colors', '#ABC, red ,#00ff00', [ '#abc', 'red', '#00ff00' ] ],
 		];

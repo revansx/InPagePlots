@@ -18,8 +18,11 @@ final class AttributeDefinition {
 	public const NUMBER = 'number';
 	/** Plain text, without surrounding spaces */
 	public const TEXT = 'text';
-	/** Plain text kept exactly as written, such as a unit with a leading space */
-	public const EXACT_TEXT = 'exacttext';
+	/**
+	 * A unit shown after values. MediaWiki trims attribute values, so a unit
+	 * that starts with a letter is given its separating space here.
+	 */
+	public const UNIT = 'unit';
 	/** A comma-separated list of names */
 	public const NAMES = 'names';
 	/** A comma-separated list of colours */

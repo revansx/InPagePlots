@@ -40,7 +40,7 @@ class AttributeSchema {
 			$d( 'legend', AttributeDefinition::ENUM, 'bottom', [ 'top', 'bottom', 'left', 'right', 'none' ] ),
 			$d( 'colors', AttributeDefinition::COLORS ),
 			$d( 'labels', AttributeDefinition::BOOL, false ),
-			$d( 'unit', AttributeDefinition::EXACT_TEXT, '' ),
+			$d( 'unit', AttributeDefinition::UNIT, '' ),
 			$d( 'decimals', AttributeDefinition::INT, null, [], 0, 6 ),
 			$d( 'separator', AttributeDefinition::ENUM, 'comma', [ 'comma', 'semicolon', 'tab' ] ),
 			$d( 'alt', AttributeDefinition::TEXT ),
@@ -114,7 +114,12 @@ class AttributeSchema {
 			case AttributeDefinition::TEXT:
 				return $value;
 
-			case AttributeDefinition::EXACT_TEXT:
+			case AttributeDefinition::UNIT:
+				// "kg" and "µs" are spaced from the number; "%" and "°" are not.
+				// A space written as &#32; in the tag form is kept as written.
+				if ( $raw !== '' && trim( $raw ) === $raw && preg_match( '/^\p{L}/u', $raw ) ) {
+					return ' ' . $raw;
+				}
 				return $raw;
 
 			case AttributeDefinition::BOOL:

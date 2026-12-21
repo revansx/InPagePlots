@@ -153,6 +153,12 @@ for ( const skin of [ 'chameleon', 'vector-2022' ] ) {
 		check( 'hovering shows a tooltip with category, series and values', /Q1 2026.*Team A: 12.*Team B: 9/.test( tip ), tip );
 		await page.screenshot( { path: path.join( OUT, 'desktop-tooltip.png' ), clip: box } );
 
+		// unit="kg" is written without a space and drawn with one
+		const kgLabels = await chartState( page, CHART.smoothLine, `( { chart } ) => chart.getZr().storage
+			.getDisplayList().map( ( e ) => e.style && e.style.text ).filter( ( t ) => /kg/.test( t || '' ) )` );
+		check( 'a letter unit is shown after a space', kgLabels.length > 0 &&
+			kgLabels.every( ( t ) => / kg$/.test( t ) ), kgLabels.join( ' | ' ) );
+
 		// Legend toggle
 		const legendB = await chartState( page, CHART.tickets, `( { chart } ) => {
 			const item = chart.getZr().storage.getDisplayList().find( ( e ) => e.style && e.style.text === 'Team B' );
