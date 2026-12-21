@@ -81,7 +81,7 @@ composer phpunit:entrypoint -- extensions/InPagePlots/tests/phpunit
 php tests/parser/parserTests.php --file=extensions/InPagePlots/tests/parser/inpageplots.txt
 ```
 
-`make ci` runs the whole suite in Docker, the same way GitHub Actions does on every push and pull request. It uses the `build` submodule (docker-compose-ci). `make composer-phan` runs Phan static analysis.
+`make ci` runs the whole suite in Docker, the same way GitHub Actions does on every push and pull request. It uses the `build` submodule (docker-compose-ci). `make composer-phan` runs Phan static analysis. Without Docker, run it directly with `MW_INSTALL_PATH=/path/to/mediawiki php -d memory_limit=4G vendor/bin/phan --allow-polyfill-parser`; it needs no php-ast extension.
 
 The design is described in `docs/InPagePlots_Specification.md`.
 

@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\InPagePlots;
 
+use LogicException;
 use MediaWiki\Extension\InPagePlots\ChartType\ChartTypeRegistry;
 use MediaWiki\Extension\InPagePlots\Renderer\RendererFactory;
 use MediaWiki\Html\Html;
@@ -59,6 +60,10 @@ class TagHandler {
 			}
 			$spec = $this->plotParser->parse( self::stripLeadingNewline( $input ?? '' ), $args );
 			$chartType = $this->chartTypes->get( $spec->type );
+			if ( !$chartType ) {
+				// PlotParser has already refused unknown types.
+				throw new LogicException( "Chart type {$spec->type} disappeared after parsing" );
+			}
 			return $this->rendererFactory->getRenderer()->render( $spec, $chartType, $parser, $index );
 		} catch ( PlotException $e ) {
 			$parser->addTrackingCategory( self::ERROR_CATEGORY );

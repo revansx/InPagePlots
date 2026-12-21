@@ -31,7 +31,7 @@ class AttributeSchema {
 	 * @return self
 	 */
 	public static function newCore( int $defaultHeight, string $defaultTable ): self {
-		$d = static fn ( ...$args ) => new AttributeDefinition( ...$args );
+		$d = static fn ( string $name, string $kind, ...$rest ) => new AttributeDefinition( $name, $kind, ...$rest );
 		return new self( [
 			// Common to all chart types
 			$d( 'title', AttributeDefinition::TEXT ),
