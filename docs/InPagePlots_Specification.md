@@ -38,7 +38,7 @@ Version 1 covers four chart types, written with one tag and drawn in the browser
 **Out of scope for v1**
 
 - Compatibility with the Graph extension or with Vega specifications
-- Data from anywhere other than the tag itself: other wiki pages, `Data:` pages, files, URLs, Semantic MediaWiki queries, Cargo tables
+- Reading data sources itself: other wiki pages, `Data:` pages, files, URLs, Semantic MediaWiki or Cargo. Data from those reaches a chart only as CSV that templates or parser functions expand into the tag (see "Using with Semantic MediaWiki")
 - Scatter, bubble, box plot, heatmap, histogram and other chart types
 - Time or numeric x axes. The first column is always treated as an ordered list of categories.
 - Logarithmic axes
@@ -205,6 +205,65 @@ Pages with at least one such error are added to a hidden tracking category, "Pag
 
 There is no automatic conversion. Each `<graph>` chart must be rewritten as an `<inpageplot>` tag with its data copied in as CSV. Pages that still use `<graph>` can be found through Special:Search with `insource:"<graph"`. If the Graph extension is uninstalled, its tags show as plain text until they are rewritten.
 
+## Using with Semantic MediaWiki
+
+The main intended use is charts of live operational data kept in Semantic MediaWiki: a template runs an `#ask` query and passes its results to `{{#tag:inpageplot|…}}` as CSV, and content pages use the template. InPagePlots does not read SMW data itself; the query is expanded by MediaWiki before the tag sees it, like any other template content. This was tested on the development wiki with twelve data pages.
+
+### Building the CSV from a query
+
+A row template prints one CSV line per result:
+
+```
+<includeonly>"{{{1}}}",{{{2}}}
+</includeonly><noinclude>One CSV row for an InPagePlots chart: label and value.</noinclude>
+```
+
+The chart template wraps the query in the tag, with the header row written first:
+
+```
+<includeonly>{{#tag:inpageplot|Item,Value
+{{#ask:[[Category:InPagePlots test]]|?IPP value#-|format=template|template=InPagePlots CSV row|link=none|limit=50|searchlabel=}}
+|type={{{type|bar}}}|title={{{title|}}}}}</includeonly>
+```
+
+What matters, as found in testing:
+
+- **`format=template`** with a row template gives one line per result. Formats such as `plainlist` put all results on one line, and formats that output finished HTML cannot be read as CSV.
+- **The newline at the end of the row template** separates the rows. It must sit inside `<includeonly>`.
+- **Documentation outside `<noinclude>`** in the row template is repeated in every row and breaks the data. Text outside both `<includeonly>` and `<noinclude>` is included when the template is used.
+- **`#-` on a number printout** (`?IPP value#-`) gives the plain number. Without it SMW may format numbers for display, for example with thousands separators, which the extension refuses.
+- **`link=none`** gives page names as plain text instead of links.
+- **Quoting the label** (`"{{{1}}}"`) keeps page names that contain commas in one field. A label that itself contains a double quote would still need escaping.
+- **`limit`** must cover all the rows wanted; SMW's default limit is lower than many operational lists. The extension's own limits on series and values still apply.
+- **`searchlabel=`** (empty) stops SMW adding a "further results" link after the last row.
+- **SMW markers.** SMW wraps `format=template` results in `[[SMW::off]]` and `[[SMW::on]]` and removes them only later in parsing, after the tag has seen its body. The extension removes these two markers itself (see Technical design), so templates work as written. Before that was added, the same result needed `|import-annotation=true` on the query.
+
+### Fresh charts when data changes
+
+When a page that SMW reads from changes, every chart that uses that data must show the new values the next time it is viewed. As tested on meza:
+
+- **InPagePlots caches nothing.** Each time a page is parsed, the query runs, the CSV is read and the chart data is written into the page HTML. The browser draws from that HTML; no chart data is stored or fetched elsewhere.
+- **Meza turns off MediaWiki's parser cache** (`$wgParserCacheType = CACHE_NONE` in meza's `LocalSettings.php`). Every view parses the page again, so every view runs the query. This is what makes charts always current: changing a data page showed the new value on the very next view, with no purge.
+- **Browsers get the new page.** In headless Chrome, opening the chart page again from another page, the Back and Forward buttons, and reload all showed the new value after a data page changed. A browser that revalidates its copy gets the full new page (HTTP 200), not "not modified" (304), because without the parser cache each view has a new modification time.
+- **Cost.** Every view of a chart page re-runs its queries. This is acceptable for small wikis; it is a property of meza's configuration, not of the extension.
+
+**If the parser cache is turned on**
+
+A wiki that sets `$wgParserCacheType` to a real cache keeps parsed pages for `$wgParserCacheExpireTime` (30 days in meza). Editing a data page does not mark the chart pages that query it as changed, so they would show old data until they are edited, purged or expire. Such a wiki must also set:
+
+- `$smwgEnabledQueryDependencyLinksStore = true;` (off on meza), so that SMW records which pages depend on which query results and re-renders them when the results change;
+- a running job queue, because SMW does that re-rendering through jobs.
+
+This combination has not been tested; it must be before such a wiki relies on it.
+
+**Pages already open**
+
+A chart page that is already open in a browser does not update by itself; new data appears when the page is reloaded or visited again. Charts that refresh on their own, for example for a wall display, are listed under "Candidates for later versions".
+
+**HTTP caching on meza**
+
+Meza's Apache configuration (`/etc/httpd/conf/httpd.conf`, the `Header set Cache-Control "max-age=3600, public, must-revalidate"` line) adds a second `Cache-Control` header to wiki pages, next to MediaWiki's own `max-age=0`. Chrome follows MediaWiki's header, as the tests above show, but the two headers contradict each other, and a browser or proxy that obeys the second could show a page up to an hour old. This is a meza configuration matter, recorded here because it affects how fresh charts are; it is to be looked into separately.
+
 ## Display and interaction
 
 The same chart works on desktop and mobile; it adapts to the width it is given.
@@ -359,6 +418,8 @@ None of these block v1, but each needs to be stated in the documentation.
 | Licence of the bundled library | ECharts is Apache-2.0, which is compatible with GPL-3.0 but not GPL-2.0-only | The extension is GPL-2.0-or-later, so it can be combined and distributed under GPL-3.0; stated in README and COPYING |
 | Server-side renderer fit | A later R renderer cannot match interactive behaviour and may only approximate `y2` and `smooth` | Accepted as known debt; to be settled when that renderer is designed |
 | Cached old output | After an upgrade, cached pages carry `PlotSpec` JSON from the earlier version | `PlotSpec` version field; the browser code draws all known versions |
+| Stale SMW data with a parser cache | On a wiki with the parser cache on, charts fed by queries can show old data for up to the cache lifetime | Meza has the parser cache off; otherwise `$smwgEnabledQueryDependencyLinksStore` and a job queue are required (see "Using with Semantic MediaWiki") |
+| Conflicting Cache-Control headers on meza | A browser or proxy obeying meza's `max-age=3600` could show a page up to an hour old | Chrome tested fresh; to be looked into in meza's configuration |
 | ECharts upgrades | A new ECharts major version may change option names or defaults | Version pinned; option building isolated in one file; acceptance tests rerun on every upgrade |
 
 ## Testing and acceptance criteria
@@ -385,6 +446,7 @@ Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the 
 - [ ] The per-page, data-point, series and input-size limits are enforced with an error naming the limit.
 - [ ] Text containing `<script>`, HTML tags, `{a}`-style formatter templates and `javascript:` appears as literal text in titles, labels, tooltips and the data table, and is never run.
 - [ ] The chart works through `{{#tag:inpageplot|…}}` in a template.
+- [ ] A chart fed by an SMW `#ask` through a template draws, and shows a changed data page's new value on the next view without a purge.
 - [ ] The chart appears in "Show preview" and after the page is saved.
 - [ ] With JavaScript turned off, the data table is shown open in place of the chart.
 - [ ] The chart redraws correctly after the browser window is resized and after a phone is rotated.
@@ -444,3 +506,4 @@ Publishing needs a public GitHub repository and a page on mediawiki.org.
 - Dark-mode palettes that follow the skin.
 - VisualEditor support with a form for the chart options.
 - Download of a chart as PNG or SVG.
+- Charts that refresh on their own while a page is open, for live operational displays.
