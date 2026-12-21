@@ -7,7 +7,7 @@
 |username = <!-- your mediawiki.org user name -->
 |author = Richard Evans
 |description = Adds bar, line, stacked area, pie and donut charts to wiki pages, with the data written in the page as CSV
-|image = <!-- e.g. InPagePlots demo charts.png, once uploaded to Commons -->
+|image = InPagePlots bar chart example.png
 |imagesize = 300
 |version = 0.1.0
 |update = 2026-12-21
@@ -47,6 +47,15 @@ Because the data stays in the page's wikitext, a chart is edited, compared, reve
 Charts are drawn in the reader's browser by [https://echarts.apache.org/ Apache ECharts], which is bundled with the extension and never loaded from another site. On the server the extension only reads the tag, checks it, and writes the data out as an HTML table, which readers without JavaScript see in place of the chart. Nothing an editor writes is ever run as code.
 
 == Features ==
+<gallery mode="packed" heights="150">
+File:InPagePlots bar chart example.png|Bar
+File:InPagePlots horizontal stacked bar chart example.png|Horizontal stacked bar
+File:InPagePlots line chart example.png|Line
+File:InPagePlots stacked area chart example.png|Stacked area
+File:InPagePlots bar and line chart example.png|Bars, lines and a second axis
+File:InPagePlots pie chart example.png|Pie
+File:InPagePlots donut chart example.png|Donut
+</gallery>
 * Bar charts: vertical or horizontal, grouped, stacked or 100&nbsp;% stacked
 * Line charts: straight or smoothed, with or without markers
 * Area charts: overlapping, stacked or 100&nbsp;% stacked
@@ -82,7 +91,9 @@ Q4 2026,18,13
 </inpageplot>
 </syntaxhighlight>
 
-This draws a grouped bar chart with four categories on the horizontal axis and two series, "Team A" and "Team B".
+This draws a grouped bar chart with four categories on the horizontal axis and two series, "Team A" and "Team B":
+
+[[File:InPagePlots bar chart example.png|frameless|600px|alt=Grouped bar chart of tickets closed per quarter by Team A and Team B]]
 
 === Data format ===
 * The first non-empty line is the header row. The first header names the category column; every other header names a series.
@@ -130,7 +141,9 @@ Attribute names and values are case-insensitive, except for text such as titles 
 |-
 | <code>table</code> || all || <code>collapsed</code>, <code>open</code>, <code>none</code>: the data table under the chart || <code>collapsed</code>
 |-
-| <code>xlabel</code>, <code>ylabel</code> || bar, line, area || text || none
+| <code>xlabel</code> || bar, line, area || text for the category axis (the vertical axis when <code>horizontal</code> is set) || none
+|-
+| <code>ylabel</code> || bar, line, area || text for the value axis (the horizontal axis when <code>horizontal</code> is set) || none
 |-
 | <code>ymin</code>, <code>ymax</code> || bar, line, area || number || chosen by the chart
 |-
@@ -168,7 +181,36 @@ Attribute names and values are case-insensitive, except for text such as titles 
 Series named in <code>lines</code> or <code>y2</code> must match a header exactly, and slices named in <code>explode</code> must match a label exactly. At least one series must stay on the first value axis. Series on the second axis are not stacked with the others.
 
 === Examples ===
-Stacked area, as 100&nbsp;% shares:
+Each example below is shown with the chart it draws.
+
+==== Horizontal stacked bars ====
+<syntaxhighlight lang="html">
+<inpageplot type="bar" horizontal stacked title="Hours by activity" ylabel="Hours">
+Site,Maintenance,Operations,Training
+North,120,340,40
+South,95,410,55
+East,150,280,30
+West,80,360,65
+</inpageplot>
+</syntaxhighlight>
+[[File:InPagePlots horizontal stacked bar chart example.png|frameless|600px|alt=Horizontal stacked bar chart of hours by activity at four sites]]
+
+==== Line ====
+<syntaxhighlight lang="html">
+<inpageplot type="line" title="Pump pressure" ylabel="Pressure (bar)" ymin="3" smooth>
+Day,Pump 1,Pump 2
+Mon,4.2,3.8
+Tue,4.5,3.9
+Wed,4.1,4.4
+Thu,4.8,4.2
+Fri,4.6,4.7
+Sat,4.0,4.1
+Sun,4.3,3.9
+</inpageplot>
+</syntaxhighlight>
+[[File:InPagePlots line chart example.png|frameless|600px|alt=Smoothed line chart of daily pressure for two pumps]]
+
+==== Stacked area, as 100&nbsp;% shares ====
 <syntaxhighlight lang="html">
 <inpageplot type="area" stacked="percent" title="Storage by type" ylabel="Share of total">
 Month,Images,Documents,Video
@@ -177,8 +219,9 @@ Feb,38,34,28
 Mar,35,30,35
 </inpageplot>
 </syntaxhighlight>
+[[File:InPagePlots stacked area chart example.png|frameless|600px|alt=Area chart of storage shares by type, stacked to 100 percent]]
 
-Bars with a target line and a second axis:
+==== Bars with lines and a second axis ====
 <syntaxhighlight lang="html">
 <inpageplot type="bar" lines="Target,Cost" y2="Cost" ylabel="Units" y2label="Cost (USD)" title="Production">
 Month,Built,Target,Cost
@@ -187,8 +230,23 @@ Feb,135,130,6100
 Mar,128,140,5900
 </inpageplot>
 </syntaxhighlight>
+[[File:InPagePlots bar and line chart example.png|frameless|600px|alt=Bar chart of units built, with lines for the target and for cost on a second axis]]
 
-Donut chart with one slice pulled out, starting at 3 o'clock, with a shadow:
+==== Pie, with value labels ====
+<syntaxhighlight lang="html">
+<inpageplot type="pie" title="Requests by region" labels>
+Region,Requests
+Europe,420
+Americas,380
+Asia,290
+Africa,90
+Oceania,60
+</inpageplot>
+</syntaxhighlight>
+[[File:InPagePlots pie chart example.png|frameless|600px|alt=Pie chart of requests by region with values and percentages]]
+
+==== Donut, with one slice pulled out ====
+Starting at 3 o'clock, with a shadow:
 <syntaxhighlight lang="html">
 <inpageplot type="donut" title="Open issues by severity" explode="Critical" start="90" shadow>
 Severity,Issues
@@ -198,6 +256,7 @@ Medium,24
 Low,40
 </inpageplot>
 </syntaxhighlight>
+[[File:InPagePlots donut chart example.png|frameless|600px|alt=Donut chart of open issues by severity with the Critical slice pulled out]]
 
 === From templates ===
 Use <code><nowiki>{{#tag:inpageplot|…}}</nowiki></code> when the data comes from template parameters, other templates or parser functions:

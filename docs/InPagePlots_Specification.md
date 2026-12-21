@@ -129,8 +129,8 @@ Two limits come from MediaWiki itself, not from the extension:
 | `decimals` | all | 0 to 6: decimals shown in labels and tooltips | as entered |
 | `separator` | all | `comma`, `semicolon`, `tab` | `comma` |
 | `alt` | all | text description for screen readers | generated from the title and type |
-| `xlabel` | bar, line, area | text | none |
-| `ylabel` | bar, line, area | text | none |
+| `xlabel` | bar, line, area | text for the category axis (the vertical axis when `horizontal` is set) | none |
+| `ylabel` | bar, line, area | text for the value axis (the horizontal axis when `horizontal` is set) | none |
 | `ymin`, `ymax` | bar, line, area | number | chosen by the chart |
 | `stacked` | bar, area | yes/no, or `percent` for 100 % stacking | `no` |
 | `horizontal` | bar | yes/no: categories on the vertical axis | `no` |
