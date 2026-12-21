@@ -28,7 +28,7 @@ The extension enabled, and these pages, whose wikitext is kept in
 | `InPagePlots fifty charts` | 50 charts of 100 values each |
 
 The SMW charts also need `Template:InPagePlots SMW chart`,
-`Template:InPagePlots CSV row`, `Property:IPP value` (type Number) and three
+`Template:InPagePlots CSV row`, `Property:IPP value` (type Number) and twelve
 pages in `Category:InPagePlots test` with an `IPP value`.
 
 ## Running
