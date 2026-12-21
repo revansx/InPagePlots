@@ -1,0 +1,3 @@
+Test item for InPagePlots.
+[[IPP value::1200]]
+[[Category:InPagePlots test]]

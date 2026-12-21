@@ -1,0 +1,78 @@
+Charts from the InPagePlots specification, for checking in a browser.
+
+== From SMW through a template ==
+{{InPagePlots SMW chart|title=IPP value by item}}
+{{InPagePlots SMW chart|type=donut|title=Same data as a donut}}
+
+== Bar ==
+<inpageplot type="bar" title="Tickets closed per quarter" ylabel="Tickets">
+Quarter,Team A,Team B
+Q1 2026,12,9
+Q2 2026,15,11
+Q3 2026,9,14
+Q4 2026,18,13
+</inpageplot>
+
+== Stacked area, 100 % ==
+<inpageplot type="area" stacked="percent" title="Storage by type" ylabel="Share of total">
+Month,Images,Documents,Video
+Jan,40,35,25
+Feb,38,34,28
+Mar,35,30,35
+</inpageplot>
+
+== Bars with lines and a second axis ==
+<inpageplot type="bar" lines="Target,Cost" y2="Cost" ylabel="Units" y2label="Cost (USD)" title="Production">
+Month,Built,Target,Cost
+Jan,120,130,5400
+Feb,135,130,6100
+Mar,128,140,5900
+</inpageplot>
+
+== Donut ==
+<inpageplot type="donut" title="Open issues by severity" explode="Critical" start="90" shadow>
+Severity,Issues
+Critical,3
+High,11
+Medium,24
+Low,40
+</inpageplot>
+
+== Horizontal stacked bars with labels ==
+<inpageplot type="bar" horizontal stacked labels title="Horizontal stacked" subtitle="with labels" legend="top" table="open">
+Team,Done,Open
+Alpha,5,3
+"Beta, the long-named team",7,2
+Gamma,4,6
+</inpageplot>
+
+== Smooth line with a gap ==
+<inpageplot type="line" smooth title="Smooth line with a gap" legend="right" unit=" kg" decimals="1">
+Day,North,South
+Mon,1.5,2
+Tue,,2.5
+Wed,2.2,1.9
+Thu,3,2.4
+</inpageplot>
+
+== Pie ==
+<inpageplot type="pie" title="Pie, counterclockwise from 3 o'clock" start="90" direction="counterclockwise" labels legend="left">
+Fruit,Count
+Apples,10
+Pears,5
+Plums,3
+</inpageplot>
+
+== An error ==
+<inpageplot type="pie">
+Fruit,Count
+Apples,ten
+</inpageplot>
+
+== Horizontal bars with a line and a second axis ==
+<inpageplot type="bar" horizontal lines="Target" y2="Cost" xlabel="Team" ylabel="Units" y2label="Cost (USD)" title="Horizontal with line and top axis">
+Team,Built,Target,Cost
+Alpha,120,130,5400
+Beta,135,130,6100
+Gamma,128,140,5900
+</inpageplot>

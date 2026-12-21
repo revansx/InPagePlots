@@ -1,0 +1,2 @@
+[[Has type::Number]]
+Test property for InPagePlots.

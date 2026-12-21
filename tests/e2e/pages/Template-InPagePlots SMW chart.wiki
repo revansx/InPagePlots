@@ -1,0 +1,3 @@
+<includeonly>{{#tag:inpageplot|Item,Value
+{{#ask:[[Category:InPagePlots test]]|?IPP value#-|format=template|template=InPagePlots CSV row|link=none|limit=50|searchlabel=}}
+|type={{{type|bar}}}|title={{{title|}}}}}</includeonly>Chart of all pages in [[:Category:InPagePlots test]].

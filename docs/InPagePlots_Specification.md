@@ -304,7 +304,7 @@ InPagePlots/
   scripts/echarts/ ECharts build script
   build/           docker-compose-ci, a git submodule, as in BasicImageEditor
   i18n/            en.json, qqq.json
-  tests/           phpunit/, parser/, node-qunit/
+  tests/           phpunit/, parser/, node-qunit/, e2e/
   docs/            specification and development notes
   README.md, COPYING
 ```
@@ -399,6 +399,14 @@ Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the 
 - Parser tests: tag output for valid charts, error output for invalid ones, tracking categories.
 - QUnit: building the ECharts option object from a `PlotSpec` for each chart type and option; the narrow-width layout rules; number formatting; escaping in tooltips and labels.
 - Code style: MediaWiki's standard PHP and JavaScript lint configurations.
+- Browser walkthrough (`tests/e2e/`): headless Chromium through Playwright, against a wiki with the test pages in `tests/e2e/pages/`. It checks the acceptance criteria that need a browser, on Chameleon and Vector 2022, in iPhone and Android phone emulation, without JavaScript, and with fifty charts on a phone with the CPU slowed 4×. It saves nothing to the wiki.
+
+**Status on Dec 21, 2026**
+
+On MediaWiki 1.43, every automated test and all 51 walkthrough checks pass, covering the acceptance criteria except those below. The checkboxes stay open until the current stable release has been tested too.
+
+- Not yet covered: real Safari (WebKit), Firefox and Edge, real phones (phone emulation in Chromium only), and a real screen reader (only the markup it relies on is checked).
+- The walkthrough found one bug that the other tests could not: the script module declared a dependency on a module that does not exist, so no chart was drawn on a real wiki. It is fixed.
 
 ## Publishing
 

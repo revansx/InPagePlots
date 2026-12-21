@@ -1,0 +1,2 @@
+<includeonly>"{{{1}}}",{{{2}}}
+</includeonly><noinclude>One CSV row for an InPagePlots chart: label and value.</noinclude>

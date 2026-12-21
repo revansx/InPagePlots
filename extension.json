@@ -87,9 +87,6 @@
 				"inpageplots-hide-data",
 				"inpageplots-newer-version",
 				"inpageplots-draw-failed"
-			],
-			"dependencies": [
-				"mediawiki.html"
 			]
 		},
 		"ext.inPagePlots.styles": {
