@@ -1,0 +1,48 @@
+{
+	"name": "mediawiki/in-page-plots",
+	"description": "Bar, line, area, pie and donut charts in wiki pages, with the data written in the page as CSV",
+	"type": "mediawiki-extension",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"mediawiki/mediawiki-codesniffer": "51.0.2",
+		"mediawiki/mediawiki-phan-config": "0.20.0",
+		"mediawiki/minus-x": "1.1.3",
+		"php-parallel-lint/php-console-highlighter": "1.0.0",
+		"php-parallel-lint/php-parallel-lint": "1.4.0"
+	},
+	"scripts": {
+		"test": [
+			"@lint",
+			"@phpcs",
+			"@phpunit"
+		],
+		"test-coverage": [
+			"@lint",
+			"@phpcs",
+			"@phpunit-coverage"
+		],
+		"lint": [
+			"parallel-lint . --exclude vendor --exclude node_modules --exclude build",
+			"minus-x check ."
+		],
+		"phan": "phan --allow-polyfill-parser --long-progress-bar",
+		"fix": [
+			"minus-x fix .",
+			"phpcbf"
+		],
+		"phpcs": "phpcs -sp --cache",
+		"phpunit": [
+			"Composer\\Config::disableProcessTimeout",
+			"bash -c 'cd ${MW_INSTALL_PATH:-../..} && { [ -f tests/phpunit/generatePHPUnitConfig.php ] && { php tests/phpunit/generatePHPUnitConfig.php >/dev/null 2>&1 || true; [ -f phpunit.xml ] || printf \"%s\" \"<phpunit><!-- generatePHPUnitConfig --></phpunit>\" > phpunit.xml; } || true; } && MEDIAWIKI_HAS_INTEGRATION_TESTS=1 vendor/bin/phpunit -c extensions/InPagePlots/phpunit.xml.dist --bootstrap tests/phpunit/bootstrap.php --testdox'"
+		],
+		"phpunit-coverage": [
+			"Composer\\Config::disableProcessTimeout",
+			"bash -c 'cd ${MW_INSTALL_PATH:-../..} && { [ -f tests/phpunit/generatePHPUnitConfig.php ] && { php tests/phpunit/generatePHPUnitConfig.php >/dev/null 2>&1 || true; [ -f phpunit.xml ] || printf \"%s\" \"<phpunit><!-- generatePHPUnitConfig --></phpunit>\" > phpunit.xml; } || true; } && MEDIAWIKI_HAS_INTEGRATION_TESTS=1 vendor/bin/phpunit -c extensions/InPagePlots/phpunit.xml.dist --bootstrap tests/phpunit/bootstrap.php --testdox --coverage-text --coverage-html extensions/InPagePlots/coverage/php --coverage-clover extensions/InPagePlots/coverage/php/coverage.xml'"
+		]
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

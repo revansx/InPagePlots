@@ -1,0 +1,146 @@
+{
+	"name": "InPagePlots",
+	"version": "0.1.0",
+	"author": [
+		"Richard Evans"
+	],
+	"url": "https://www.mediawiki.org/wiki/Extension:InPagePlots",
+	"descriptionmsg": "inpageplots-desc",
+	"license-name": "GPL-2.0-or-later",
+	"type": "parserhook",
+	"requires": {
+		"MediaWiki": ">= 1.43.0"
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\InPagePlots\\": "includes/"
+	},
+	"TestAutoloadNamespaces": {
+		"MediaWiki\\Extension\\InPagePlots\\Tests\\": "tests/phpunit/"
+	},
+	"MessagesDirs": {
+		"InPagePlots": [
+			"i18n"
+		]
+	},
+	"ServiceWiringFiles": [
+		"includes/ServiceWiring.php"
+	],
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\InPagePlots\\Hooks",
+			"services": [
+				"InPagePlots.TagHandler"
+			]
+		}
+	},
+	"Hooks": {
+		"ParserFirstCallInit": "main"
+	},
+	"TrackingCategories": [
+		"inpageplots-tracking-category",
+		"inpageplots-error-category"
+	],
+	"attributes": {
+		"InPagePlots": {
+			"ChartTypes": {
+				"bar": {
+					"class": "MediaWiki\\Extension\\InPagePlots\\ChartType\\BarChart"
+				},
+				"line": {
+					"class": "MediaWiki\\Extension\\InPagePlots\\ChartType\\LineChart"
+				},
+				"area": {
+					"class": "MediaWiki\\Extension\\InPagePlots\\ChartType\\AreaChart"
+				},
+				"pie": {
+					"class": "MediaWiki\\Extension\\InPagePlots\\ChartType\\PieChart"
+				},
+				"donut": {
+					"class": "MediaWiki\\Extension\\InPagePlots\\ChartType\\DonutChart"
+				}
+			},
+			"Renderers": {
+				"echarts": {
+					"class": "MediaWiki\\Extension\\InPagePlots\\Renderer\\EChartsRenderer"
+				}
+			}
+		}
+	},
+	"ResourceFileModulePaths": {
+		"localBasePath": "resources",
+		"remoteExtPath": "InPagePlots/resources"
+	},
+	"ResourceModules": {
+		"ext.inPagePlots": {
+			"packageFiles": [
+				"ext.inPagePlots/init.js",
+				"ext.inPagePlots/registry.js",
+				"ext.inPagePlots/format.js",
+				"ext.inPagePlots/common.js",
+				"ext.inPagePlots/cartesian.js",
+				"ext.inPagePlots/pie.js",
+				"ext.inPagePlots/draw.js",
+				"lib/echarts/echarts.js"
+			],
+			"messages": [
+				"inpageplots-show-data",
+				"inpageplots-hide-data",
+				"inpageplots-newer-version",
+				"inpageplots-draw-failed"
+			],
+			"dependencies": [
+				"mediawiki.html"
+			]
+		},
+		"ext.inPagePlots.styles": {
+			"styles": [
+				"ext.inPagePlots.styles/styles.less"
+			]
+		}
+	},
+	"config": {
+		"InPagePlotsRenderer": {
+			"value": "echarts",
+			"description": "Which renderer draws charts. v1 has only 'echarts'."
+		},
+		"InPagePlotsMaxPlotsPerPage": {
+			"value": 50,
+			"description": "Charts drawn on one page; further tags show an error."
+		},
+		"InPagePlotsMaxDataPoints": {
+			"value": 5000,
+			"description": "Values allowed in one chart (categories × series)."
+		},
+		"InPagePlotsMaxSeries": {
+			"value": 20,
+			"description": "Series allowed in one chart (slices for pie and donut)."
+		},
+		"InPagePlotsMaxInputSize": {
+			"value": 100000,
+			"description": "Bytes allowed between one pair of tags."
+		},
+		"InPagePlotsPalette": {
+			"value": [
+				"#0072b2",
+				"#e69f00",
+				"#009e73",
+				"#d55e00",
+				"#56b4e9",
+				"#cc79a7",
+				"#f0e442",
+				"#000000"
+			],
+			"description": "Default series colours, as #rrggbb values. The default is the Okabe–Ito palette, which stays distinguishable with the common forms of colour blindness.",
+			"merge_strategy": "provide_default"
+		},
+		"InPagePlotsDefaultHeight": {
+			"value": 400,
+			"description": "Height in pixels when a tag gives none."
+		},
+		"InPagePlotsDataTable": {
+			"value": "collapsed",
+			"description": "Default for the table attribute: collapsed, open or none."
+		}
+	},
+	"manifest_version": 2
+}

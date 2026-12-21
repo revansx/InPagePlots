@@ -1,0 +1,56 @@
+{
+	"root": true,
+	"extends": [
+		"wikimedia/client/es2017",
+		"wikimedia/mediawiki"
+	],
+	"ignorePatterns": [
+		"resources/lib/",
+		"vendor/",
+		"node_modules/",
+		"build/",
+		"coverage/"
+	],
+	"overrides": [
+		{
+			"files": [
+				"tests/node-qunit/**/*.js"
+			],
+			"extends": [
+				"wikimedia/qunit",
+				"wikimedia/server"
+			],
+			"parserOptions": {
+				"ecmaVersion": 2022
+			}
+		},
+		{
+			"files": [
+				"scripts/**/*.js",
+				"scripts/**/*.mjs"
+			],
+			"extends": [
+				"wikimedia/server"
+			],
+			"parserOptions": {
+				"ecmaVersion": 2022
+			},
+			"rules": {
+				"n/no-unpublished-require": "off",
+				"n/no-unpublished-import": "off",
+				"n/no-missing-import": "off",
+				"security/detect-non-literal-fs-filename": "off",
+				"security/detect-non-literal-require": "off"
+			}
+		},
+		{
+			"files": [
+				"scripts/**/*.mjs"
+			],
+			"parserOptions": {
+				"ecmaVersion": 2022,
+				"sourceType": "module"
+			}
+		}
+	]
+}

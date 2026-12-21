@@ -1,0 +1,62 @@
+# Parser tests for the <inpageplot> tag. Chart output is long, so these tests
+# cover the error box and the escaping of editor text; the chart HTML is
+# covered by the PHPUnit integration tests.
+
+!! options
+version=2
+!! end
+
+!! test
+inpageplot: unknown attribute
+!! wikitext
+<inpageplot colour="red">
+Q,A
+x,1
+</inpageplot>
+!! html
+<div class="cdx-message cdx-message--block cdx-message--error ext-inpageplots-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Chart error: &quot;colour&quot; is not an attribute of bar charts.</div></div>
+!! end
+
+!! test
+inpageplot: data error with line number
+!! wikitext
+<inpageplot>
+Q,A
+# a comment
+x,lots
+</inpageplot>
+!! html
+<div class="cdx-message cdx-message--block cdx-message--error ext-inpageplots-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Chart error: Line 3: &quot;lots&quot; is not a number. Write numbers with a full stop as the decimal mark and without thousands separators.</div></div>
+!! end
+
+!! test
+inpageplot: reserved line
+!! wikitext
+<inpageplot type="pie">
+Label,Value
+@annotate x
+a,1
+</inpageplot>
+!! html
+<div class="cdx-message cdx-message--block cdx-message--error ext-inpageplots-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Chart error: Line 2: Lines starting with @ are reserved. Put a label that starts with @ in double quotes.</div></div>
+!! end
+
+!! test
+inpageplot: error text is escaped
+!! wikitext
+{{#tag:inpageplot|Label,Value
+a,1
+|type=pie|explode=<i>x</i>}}
+!! html
+<div class="cdx-message cdx-message--block cdx-message--error ext-inpageplots-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Chart error: explode names &quot;&lt;i&gt;x&lt;/i&gt;&quot;, which is not a label in the data.</div></div>
+!! end
+
+!! test
+inpageplot: unknown slice from template
+!! wikitext
+{{#tag:inpageplot|Label,Value
+a,1
+|type=donut|explode=b}}
+!! html
+<div class="cdx-message cdx-message--block cdx-message--error ext-inpageplots-error"><span class="cdx-message__icon"></span><div class="cdx-message__content">Chart error: explode names &quot;b&quot;, which is not a label in the data.</div></div>
+!! end

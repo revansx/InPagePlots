@@ -1,0 +1,8 @@
+/vendor/
+/node_modules/
+/composer.lock
+.eslintcache
+.phpunit.result.cache
+/tests/e2e/output/
+/coverage/
+.env
