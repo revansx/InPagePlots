@@ -1,0 +1,305 @@
+{{Extension
+|templatemode =
+|status = beta
+|type1 = tag
+|type2 =
+|hook1 = ParserFirstCallInit
+|username = <!-- your mediawiki.org user name -->
+|author = Richard Evans
+|description = Adds bar, line, stacked area, pie and donut charts to wiki pages, with the data written in the page as CSV
+|image = <!-- e.g. InPagePlots demo charts.png, once uploaded to Commons -->
+|imagesize = 300
+|version = 0.1.0
+|update = 2026-12-21
+|version preview =
+|update preview =
+|mediawiki = 1.43+
+|php = 8.1+
+|needs-updatephp = No
+|composer =
+|table1 =
+|license = GPL-2.0-or-later
+|download = {{GithubDownload|revansx|InPagePlots}}
+|readme = [https://github.com/revansx/InPagePlots/blob/main/README.md README]
+|changelog =
+|example =
+|namespace =
+|tags = {{tag|inpageplot|open}}
+|compatibility =
+|bugzilla =
+|phabricator =
+|vagrant-role =
+|parameters =
+* $wgInPagePlotsRenderer
+* $wgInPagePlotsMaxPlotsPerPage
+* $wgInPagePlotsMaxDataPoints
+* $wgInPagePlotsMaxSeries
+* $wgInPagePlotsMaxInputSize
+* $wgInPagePlotsPalette
+* $wgInPagePlotsDefaultHeight
+* $wgInPagePlotsDataTable
+}}
+
+The '''InPagePlots''' extension lets editors add bar, line, stacked area, pie and donut charts to any wiki page, with the chart's data written in the page itself as CSV. An editor writes a short <code>&lt;inpageplot&gt;</code> tag with a few options and the data between the tags; readers see a chart.
+
+Because the data stays in the page's wikitext, a chart is edited, compared, reverted and protected like any other text. The extension adds no data pages, no database tables and no external data sources: a chart can show only the data written inside its own tag, or produced there by templates and parser functions.
+
+Charts are drawn in the reader's browser by [https://echarts.apache.org/ Apache ECharts], which is bundled with the extension and never loaded from another site. On the server the extension only reads the tag, checks it, and writes the data out as an HTML table, which readers without JavaScript see in place of the chart. Nothing an editor writes is ever run as code.
+
+== Features ==
+* Bar charts: vertical or horizontal, grouped, stacked or 100&nbsp;% stacked
+* Line charts: straight or smoothed, with or without markers
+* Area charts: overlapping, stacked or 100&nbsp;% stacked
+* Pie and donut charts, with pulled-out ("exploded") slices, a chosen start angle and direction, and an optional drop shadow
+* Bar charts with some series drawn as lines, and a second value axis
+* Titles, axis labels, value ranges, value labels, units, legend position, colours and height
+* A "Show data" table under every chart, and the table alone when JavaScript is off
+* Works on phones: charts resize, and the layout adapts below 600 pixels
+* Clear error messages, with the line number for data errors
+* Works from templates with <code><nowiki>{{#tag:inpageplot|…}}</nowiki></code>, so data can come from template parameters or queries such as [[Extension:Semantic MediaWiki|Semantic MediaWiki]]'s <code>#ask</code>
+
+== Requirements ==
+* MediaWiki 1.43 or later
+* No server software beyond MediaWiki, and no configuration changes
+
+== Installation ==
+{{ExtensionInstall
+|repo=InPagePlots
+|download-link=[https://github.com/revansx/InPagePlots/archive/refs/heads/main.zip Download]
+|registration=required
+}}
+
+== Usage ==
+A chart is one <code>&lt;inpageplot&gt;</code> tag. Its attributes choose the chart type and options; its content is the data as CSV.
+
+<syntaxhighlight lang="html">
+<inpageplot type="bar" title="Tickets closed per quarter" ylabel="Tickets">
+Quarter,Team A,Team B
+Q1 2026,12,9
+Q2 2026,15,11
+Q3 2026,9,14
+Q4 2026,18,13
+</inpageplot>
+</syntaxhighlight>
+
+This draws a grouped bar chart with four categories on the horizontal axis and two series, "Team A" and "Team B".
+
+=== Data format ===
+* The first non-empty line is the header row. The first header names the category column; every other header names a series.
+* Every following line is one category: its label, then one value per series. Categories are drawn in the order they are written.
+* Values are plain numbers with a full stop as the decimal mark: <code>12</code>, <code>-3.5</code>, <code>0.25</code>, <code>1.2e6</code>. Thousands separators, currency symbols and percent signs are not allowed; use the <code>unit</code> attribute instead.
+* An empty cell means "no value": lines show a gap and the bar is left out.
+* Fields may be quoted with double quotes, so labels can contain commas: <code>"Paris, France",12</code>.
+* Spaces around fields and empty lines are ignored.
+* <code>separator="semicolon"</code> or <code>separator="tab"</code> changes the separator, for data pasted from spreadsheets.
+* Every data row must have as many fields as the header row.
+* For pie and donut charts the data has exactly two columns, label and value, and values must not be negative.
+
+'''Comments and reserved lines'''
+* A line starting with <code>#</code> is a comment and is ignored.
+* A line starting with <code>@</code> is reserved for later versions and is an error.
+* A label that really starts with <code>#</code> or <code>@</code> is written in double quotes: <code>"#1",5</code>.
+
+=== Attributes ===
+Attribute names and values are case-insensitive, except for text such as titles and series names. A yes/no attribute can be written bare (<code>stacked</code>) or as <code>stacked="yes"</code> or <code>stacked="no"</code>. An unknown attribute is an error, so a typing mistake is reported instead of silently ignored.
+
+{| class="wikitable"
+! Attribute !! Applies to !! Values !! Default
+|-
+| <code>type</code> || all || <code>bar</code>, <code>line</code>, <code>area</code>, <code>pie</code>, <code>donut</code> || <code>bar</code>
+|-
+| <code>title</code> || all || text || none
+|-
+| <code>subtitle</code> || all || text || none
+|-
+| <code>height</code> || all || pixels, 150 to 1200 || <code>400</code>
+|-
+| <code>legend</code> || all || <code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>none</code> || <code>bottom</code> (<code>right</code> for pie and donut)
+|-
+| <code>colors</code> || all || comma-separated <code>#rgb</code>, <code>#rrggbb</code> or CSS colour names, one per series (per slice for pie and donut) || the configured palette
+|-
+| <code>labels</code> || all || yes/no: show the value on each bar, point or slice || <code>no</code>
+|-
+| <code>unit</code> || all || text shown after values, for example <code>%</code> or <code>&nbsp;kg</code>; kept exactly as written, including a leading space || none
+|-
+| <code>decimals</code> || all || 0 to 6: decimals shown in labels and tooltips || as entered
+|-
+| <code>separator</code> || all || <code>comma</code>, <code>semicolon</code>, <code>tab</code> || <code>comma</code>
+|-
+| <code>alt</code> || all || text description for screen readers || generated from the title and type
+|-
+| <code>table</code> || all || <code>collapsed</code>, <code>open</code>, <code>none</code>: the data table under the chart || <code>collapsed</code>
+|-
+| <code>xlabel</code>, <code>ylabel</code> || bar, line, area || text || none
+|-
+| <code>ymin</code>, <code>ymax</code> || bar, line, area || number || chosen by the chart
+|-
+| <code>y2</code> || bar, line, area || comma-separated series names to plot against a second value axis: on the right, or along the top for horizontal bars || none
+|-
+| <code>y2label</code> || bar, line, area || text for the second axis || none
+|-
+| <code>y2min</code>, <code>y2max</code> || bar, line, area || number || chosen by the chart
+|-
+| <code>stacked</code> || bar, area || yes/no, or <code>percent</code> for 100&nbsp;% stacking || <code>no</code>
+|-
+| <code>horizontal</code> || bar || yes/no: categories on the vertical axis || <code>no</code>
+|-
+| <code>lines</code> || bar || comma-separated series names to draw as lines || none
+|-
+| <code>smooth</code> || line, area || yes/no: smoothed curves || <code>no</code>
+|-
+| <code>markers</code> || line, area || yes/no: a dot at each value || <code>yes</code> for line, <code>no</code> for area
+|-
+| <code>percent</code> || pie, donut || yes/no: show each slice's share in labels and tooltips || <code>yes</code>
+|-
+| <code>explode</code> || pie, donut || comma-separated slice labels to pull out from the centre || none
+|-
+| <code>explodeoffset</code> || pie, donut || how far exploded slices are pulled out, 5 to 40 pixels || <code>10</code>
+|-
+| <code>start</code> || pie, donut || where the first slice begins, 0 to 359 degrees clockwise from 12 o'clock || <code>0</code>
+|-
+| <code>direction</code> || pie, donut || <code>clockwise</code>, <code>counterclockwise</code> || <code>clockwise</code>
+|-
+| <code>shadow</code> || pie, donut || yes/no: a subtle drop shadow under the slices || <code>no</code>
+|-
+| <code>hole</code> || donut || size of the centre hole, 20 to 80 percent of the radius || <code>50</code>
+|}
+
+Series named in <code>lines</code> or <code>y2</code> must match a header exactly, and slices named in <code>explode</code> must match a label exactly. At least one series must stay on the first value axis. Series on the second axis are not stacked with the others.
+
+=== Examples ===
+Stacked area, as 100&nbsp;% shares:
+<syntaxhighlight lang="html">
+<inpageplot type="area" stacked="percent" title="Storage by type" ylabel="Share of total">
+Month,Images,Documents,Video
+Jan,40,35,25
+Feb,38,34,28
+Mar,35,30,35
+</inpageplot>
+</syntaxhighlight>
+
+Bars with a target line and a second axis:
+<syntaxhighlight lang="html">
+<inpageplot type="bar" lines="Target,Cost" y2="Cost" ylabel="Units" y2label="Cost (USD)" title="Production">
+Month,Built,Target,Cost
+Jan,120,130,5400
+Feb,135,130,6100
+Mar,128,140,5900
+</inpageplot>
+</syntaxhighlight>
+
+Donut chart with one slice pulled out, starting at 3 o'clock, with a shadow:
+<syntaxhighlight lang="html">
+<inpageplot type="donut" title="Open issues by severity" explode="Critical" start="90" shadow>
+Severity,Issues
+Critical,3
+High,11
+Medium,24
+Low,40
+</inpageplot>
+</syntaxhighlight>
+
+=== From templates ===
+Use <code><nowiki>{{#tag:inpageplot|…}}</nowiki></code> when the data comes from template parameters, other templates or parser functions:
+<syntaxhighlight lang="wikitext">
+{{#tag:inpageplot|{{{data}}}|type=line|title={{{title|}}}|smooth=yes}}
+</syntaxhighlight>
+
+Two limits come from MediaWiki itself:
+* In the <code><nowiki>{{#tag:}}</nowiki></code> form a bare attribute is ignored, so yes/no attributes must be written out: <code>smooth=yes</code>.
+* In the <code>&lt;inpageplot …&gt;</code> form the first <code>&gt;</code> ends the tag, even inside quotes, so an attribute value cannot contain <code>&gt;</code>. Use the <code><nowiki>{{#tag:}}</nowiki></code> form for such text.
+
+=== Errors ===
+A tag that cannot be drawn is replaced by an error box naming the problem and, for data errors, the line where it was found, for example: ''Chart error: Line 4: This line has 3 values, but the header row has 4 columns.'' The rest of the page is unaffected.
+
+Pages with charts are added to the hidden tracking category "Pages with plots", and pages with a chart that cannot be drawn to "Pages with broken plots". Both names are interface messages and can be changed on each wiki.
+
+== Display and interaction ==
+* Charts fill the width of their container and redraw when it changes, for example when a phone is rotated.
+* Tooltips show the category, series and value; they open on hover with a mouse and on tap on a touch screen.
+* Clicking or tapping a legend entry hides or shows that series.
+* Below 600 pixels the legend becomes a scrolling row, long category labels are turned and shortened (the full label stays in the tooltip), and pie and donut slices drop their outside labels.
+* A "Show data" button under each chart shows its data as a table. Without JavaScript the table is shown in place of the chart.
+* Charts are drawn only when they are about to scroll into view, so pages with many charts stay fast.
+* Each chart has an accessible name (from <code>alt</code>, or the chart type and title) and a short text description of its series and categories for screen readers; the data table is the full alternative. The default colours stay distinguishable with the common forms of colour blindness.
+
+== Configuration ==
+All settings are optional.
+
+{| class="wikitable"
+! Setting !! Default !! Purpose
+|-
+| <code>$wgInPagePlotsRenderer</code> || <code>'echarts'</code> || Which renderer draws charts
+|-
+| <code>$wgInPagePlotsMaxPlotsPerPage</code> || <code>50</code> || Charts drawn on one page; further tags show an error
+|-
+| <code>$wgInPagePlotsMaxDataPoints</code> || <code>5000</code> || Values allowed in one chart (categories × series)
+|-
+| <code>$wgInPagePlotsMaxSeries</code> || <code>20</code> || Series allowed in one chart (slices for pie and donut)
+|-
+| <code>$wgInPagePlotsMaxInputSize</code> || <code>100000</code> || Bytes allowed between one pair of tags
+|-
+| <code>$wgInPagePlotsPalette</code> || Okabe–Ito, 8 colours || Default series colours, as <code>#rrggbb</code> values
+|-
+| <code>$wgInPagePlotsDefaultHeight</code> || <code>400</code> || Height in pixels when a tag gives none
+|-
+| <code>$wgInPagePlotsDataTable</code> || <code>'collapsed'</code> || Default for the <code>table</code> attribute
+|}
+
+Changes to the renderer or the palette show on a page the next time it is parsed; purge a page to see them at once.
+
+== Using with Semantic MediaWiki ==
+InPagePlots does not read Semantic MediaWiki data itself, but a template can run an <code>#ask</code> query and pass its results to the chart as CSV. A row template prints one CSV line per result:
+
+<syntaxhighlight lang="wikitext">
+<includeonly>"{{{1}}}",{{{2}}}
+</includeonly><noinclude>One CSV row for an InPagePlots chart: label and value.</noinclude>
+</syntaxhighlight>
+
+and a chart template wraps the query in the tag, with the header row written first:
+
+<syntaxhighlight lang="wikitext">
+<includeonly>{{#tag:inpageplot|Item,Value
+{{#ask:[[Category:Measured items]]|?Has value#-|format=template|template=CSV row|link=none|limit=50|searchlabel=}}
+|type={{{type|bar}}}|title={{{title|}}}}}</includeonly>
+</syntaxhighlight>
+
+Points to watch:
+* Use <code>format=template</code>; formats such as <code>plainlist</code> put all results on one line.
+* Keep the newline at the end of the row template inside <code><nowiki><includeonly></nowiki></code>, and any documentation inside <code><nowiki><noinclude></nowiki></code>; text outside both is repeated in every row.
+* Add <code>#-</code> to number printouts (<code>?Has value#-</code>) to get plain numbers without thousands separators.
+* Use <code>link=none</code> for plain-text page names, quote the label so names with commas stay in one field, set a <code>limit</code> large enough for all rows, and leave <code>searchlabel</code> empty.
+* SMW's <code><nowiki>[[SMW::off]]</nowiki></code> and <code><nowiki>[[SMW::on]]</nowiki></code> markers around template results are removed by the extension, so no extra query options are needed.
+
+'''Keeping charts current.''' The extension stores no chart data: every time a page is parsed, the query runs and the chart is built from its result. Whether readers see new data at once therefore depends on the wiki's parser cache. On a wiki without a parser cache, every view is current. On a wiki with one, editing a data page does not by itself refresh the pages that query it; enable <code>$smwgEnabledQueryDependencyLinksStore</code> and keep the job queue running so that SMW re-renders those pages when their query results change. A page already open in a browser updates when it is reloaded.
+
+== Migrating from the Graph extension ==
+InPagePlots is not compatible with the archived [[Extension:Graph|Graph]] extension and does not read Vega specifications. Each <code>&lt;graph&gt;</code> chart must be rewritten as an <code>&lt;inpageplot&gt;</code> tag with its data as CSV. Pages that still use <code>&lt;graph&gt;</code> can be found with the search <code>insource:"&lt;graph"</code>. The two extensions can be installed side by side.
+
+== Known limitations ==
+* Data can only come from the tag itself, or from what templates and parser functions expand into it; the extension does not read other pages, files or URLs.
+* The first column is always a list of categories: dates are not spaced by time, and there are no numeric x axes, scatter charts or logarithmic axes yet.
+* No annotations, reference lines or shaded ranges yet.
+* Charts are drawn in the browser. Search engines, page previews and exports without JavaScript see the data table, not the chart.
+* The bundled ECharts build is about 570&nbsp;KB (about 200&nbsp;KB compressed). It loads only on pages with a chart and is then cached by the browser.
+* Charts with many series or dozens of categories can be hard to read on a small screen; the data table is the fallback.
+* VisualEditor shows a chart as a block that must be edited in source mode.
+* Charts use a light colour palette, also in skins with a night mode.
+* Colours set with <code>colors</code> are used as written.
+
+== Extending ==
+Other extensions can add chart types without changing this one: register a class implementing <code>MediaWiki\Extension\InPagePlots\ChartType\ChartType</code> under the <code>InPagePlotsChartTypes</code> extension attribute, and its client-side builder with <code>require( 'ext.inPagePlots' ).registerBuilder( type, build )</code> from a module the chart type lists in <code>getClientModules()</code>. Renderers are registered the same way under <code>InPagePlotsRenderers</code>, and selected with <code>$wgInPagePlotsRenderer</code>; a server-side renderer is planned for a later version.
+
+== Licence ==
+InPagePlots is licensed under GPL-2.0-or-later. The bundled Apache ECharts build is under the Apache License 2.0, with ZRender under BSD-3-Clause and tslib under 0BSD. Apache-2.0 is compatible with GPL-3.0, so the extension and the library can be distributed together under GPL-3.0, which GPL-2.0-or-later allows.
+
+== See also ==
+* [[Extension:Chart]]
+* [[Extension:Graph]] (archived)
+* [[Extension:Semantic Result Formats]]
+* [https://github.com/revansx/InPagePlots Source code on GitHub]
+
+{{OnWikiFarm
+|wikiapiary=
+}}
+[[Category:Data visualization extensions]]
