@@ -123,7 +123,7 @@ Two limits come from MediaWiki itself, not from the extension:
 | `subtitle` | all | text | none |
 | `height` | all | pixels, 150 to 1200 | `400` |
 | `legend` | all | `top`, `bottom`, `left`, `right`, `none` | `bottom` (`right` for pie and donut) |
-| `colors` | all | comma-separated list of `#rgb`, `#rrggbb` or CSS colour names, one per series (per slice for pie) | the configured palette |
+| `colors` | all | comma-separated list of `#rgb`, `#rrggbb` or CSS colour names, one per series (per slice for pie and donut); if there are more series or slices than colours, the list starts again from the first colour | the configured palette |
 | `labels` | all | yes/no: show the value on each bar, point or slice | `no` |
 | `unit` | all | text shown after values in labels, tooltips and the value axes, for example `%` or `kg`. A unit that starts with a letter is separated from the number by a space (`4.2 bar`, `12 kg`); other units follow it directly (`45%`, `90°`) | none |
 | `decimals` | all | 0 to 6: decimals shown in labels and tooltips | as entered |
