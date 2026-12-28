@@ -109,6 +109,18 @@ for ( const skin of [ 'chameleon', 'vector-2022' ] ) {
 	const early = await drawnCount( page );
 	check( `${ skin }: charts below the fold are not drawn on load`, early > 0 && early < DEMO_CHARTS,
 		`${ early } of ${ DEMO_CHARTS } drawn` );
+
+	// In a tab of its own: printing draws every chart
+	const paper = await context.newPage();
+	await paper.goto( url( DEMO, 'useskin=' + skin ), { waitUntil: 'load' } );
+	await waitForModule( paper );
+	await paper.waitForTimeout( 500 );
+	const unprinted = await drawnCount( paper );
+	await paper.pdf( { path: path.join( OUT, `print-unscrolled-${ skin }.pdf` ) } );
+	check( `${ skin }: printing draws the charts nobody scrolled to`,
+		unprinted < DEMO_CHARTS && await drawnCount( paper ) === DEMO_CHARTS, `${ unprinted } drawn before` );
+	await paper.close();
+
 	await scrollAll( page );
 	check( `${ skin }: every chart draws when scrolled into view`, await drawnCount( page ) === DEMO_CHARTS );
 

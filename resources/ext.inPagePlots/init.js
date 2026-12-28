@@ -1,6 +1,7 @@
 /**
  * Finds chart containers in page content, adds the "Show data" buttons, and
- * draws each chart when it is about to scroll into view.
+ * draws each chart when it is about to scroll into view, or when the page is
+ * printed.
  *
  * Other extensions can add chart types: register the type in PHP through the
  * InPagePlotsChartTypes attribute, and its builder here with
@@ -62,16 +63,39 @@ function addToggle( wrapper ) {
 }
 
 /**
+ * @param {HTMLElement} el
+ * @return {string[]} The client-side modules that the chart's type needs
+ */
+function getModules( el ) {
+	try {
+		return JSON.parse( el.getAttribute( 'data-inpageplots-modules' ) || '[]' );
+	} catch ( e ) {
+		return [];
+	}
+}
+
+const CHART_SVG = '.ext-inpageplots-chart > div > svg';
+
+/** Charts that are not drawn yet */
+const waiting = new Set();
+
+/**
+ * @param {HTMLElement} el
+ * @param {Object} env
+ */
+function drawOnce( el, env ) {
+	if ( waiting.delete( el ) ) {
+		draw.drawChart( el, echarts, env );
+	}
+}
+
+/**
  * Draw the chart once its client-side modules are loaded.
  *
  * @param {HTMLElement} el
  */
 function drawWhenReady( el ) {
-	let modules = [];
-	try {
-		modules = JSON.parse( el.getAttribute( 'data-inpageplots-modules' ) || '[]' );
-	} catch ( e ) {}
-	mw.loader.using( modules ).then( () => draw.drawChart( el, echarts, environment() ) );
+	mw.loader.using( getModules( el ) ).then( () => drawOnce( el, environment() ) );
 }
 
 let observer = null;
@@ -87,6 +111,31 @@ if ( window.IntersectionObserver ) {
 }
 
 /**
+ * Draw the charts nobody has scrolled to, which would otherwise print blank.
+ * The browser prints as soon as this returns, so nothing here may wait: a chart
+ * is drawn without its opening animation, and only if its modules are loaded.
+ */
+window.addEventListener( 'beforeprint', () => {
+	const env = Object.assign( environment(), { reducedMotion: true } );
+	waiting.forEach( ( el ) => {
+		if ( el.isConnected && getModules( el ).every( ( name ) => mw.loader.getState( name ) === 'ready' ) ) {
+			if ( observer ) {
+				observer.unobserve( el );
+			}
+			drawOnce( el, env );
+		}
+	} );
+	// With a viewBox, the print styles can scale the drawing to the width of the paper.
+	Array.from( document.querySelectorAll( CHART_SVG ) ).forEach( ( svg ) => {
+		svg.setAttribute( 'viewBox', `0 0 ${ svg.getAttribute( 'width' ) } ${ svg.getAttribute( 'height' ) }` );
+	} );
+} );
+
+window.addEventListener( 'afterprint', () => {
+	Array.from( document.querySelectorAll( CHART_SVG ) ).forEach( ( svg ) => svg.removeAttribute( 'viewBox' ) );
+} );
+
+/**
  * @param {jQuery} $content
  */
 function setup( $content ) {
@@ -100,6 +149,7 @@ function setup( $content ) {
 		if ( !el ) {
 			return;
 		}
+		waiting.add( el );
 		if ( observer ) {
 			observer.observe( el );
 		} else {

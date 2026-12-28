@@ -279,7 +279,7 @@ The same chart works on desktop and mobile; it adapts to the width it is given.
 - Pie and donut slices are labelled with their share when `percent` is on (the default), and also with their value when `labels` is on.
 - The data table is in a collapsible "Show data" section under the chart, collapsed by default. Editors can change this per chart with `table`, and administrators for the whole wiki.
 - Without JavaScript, no chart is drawn and the data table is shown open in its place, with the title above it.
-- Printing uses the chart as drawn on screen; the data table prints if it is open.
+- Printing uses the chart as drawn on screen; the data table prints if it is open. Charts that nobody has scrolled to yet are drawn when printing starts, so none prints blank. A chart wider than the paper is scaled down to fit, and a chart is not split over two sheets.
 
 **Accessibility**
 
@@ -338,7 +338,7 @@ The extension is built so that each kind of future change touches one place and 
 - On page load, and on `wikipage.content` for previews and dynamically loaded content, the module finds every chart container, reads its `PlotSpec` and builds an ECharts option object from it.
 - The option object is built only from `PlotSpec` fields, field by field. Editor text is never passed to ECharts as a formatter template, rich-text markup or HTML. Tooltip and label contents are built by the extension's own formatter functions, which escape all text with `mw.html.escape()`.
 - Charts are drawn with ECharts' SVG renderer, which keeps them sharp at any zoom level and in print.
-- An `IntersectionObserver` delays drawing each chart until it is about to scroll into view, so long pages with many charts stay fast.
+- An `IntersectionObserver` delays drawing each chart until it is about to scroll into view, so long pages with many charts stay fast. A `beforeprint` listener draws the rest at once, without animation. A chart type from another extension prints this way only if its modules are already loaded.
 - A `ResizeObserver` on each container calls ECharts' `resize()`, and applies the narrow-width layout below 600 pixels.
 - Numbers in labels and tooltips are formatted for the user's interface language with `Intl.NumberFormat`.
 

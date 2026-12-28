@@ -73,3 +73,20 @@
 .ext-inpageplots-message {
 	font-style: italic;
 }
+
+/* ECharts sets sizes in pixels, for the screen. On paper, a wider chart is scaled down to fit. */
+@media print {
+	.ext-inpageplots-chart[ _echarts_instance_ ],
+	.ext-inpageplots-chart[ _echarts_instance_ ] > div:first-child {
+		width: auto !important;
+		height: auto !important;
+		break-inside: avoid;
+	}
+
+	.ext-inpageplots-chart > div > svg[ viewBox ] {
+		position: static !important;
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+}
