@@ -116,7 +116,7 @@ if ( window.IntersectionObserver ) {
  * is drawn without its opening animation, and only if its modules are loaded.
  */
 window.addEventListener( 'beforeprint', () => {
-	const env = Object.assign( environment(), { reducedMotion: true } );
+	const env = Object.assign( environment(), { reducedMotion: true, forPrint: true } );
 	waiting.forEach( ( el ) => {
 		if ( el.isConnected && getModules( el ).every( ( name ) => mw.loader.getState( name ) === 'ready' ) ) {
 			if ( observer ) {
@@ -125,6 +125,7 @@ window.addEventListener( 'beforeprint', () => {
 			drawOnce( el, env );
 		}
 	} );
+	draw.updateColors( true );
 	// With a viewBox, the print styles can scale the drawing to the width of the paper.
 	Array.from( document.querySelectorAll( CHART_SVG ) ).forEach( ( svg ) => {
 		svg.setAttribute( 'viewBox', `0 0 ${ svg.getAttribute( 'width' ) } ${ svg.getAttribute( 'height' ) }` );
@@ -133,7 +134,36 @@ window.addEventListener( 'beforeprint', () => {
 
 window.addEventListener( 'afterprint', () => {
 	Array.from( document.querySelectorAll( CHART_SVG ) ).forEach( ( svg ) => svg.removeAttribute( 'viewBox' ) );
+	draw.updateColors();
 } );
+
+/* Skins switch modes with a class or attribute at the top of the page, or with the computer. */
+let isChecking = false;
+function checkColors() {
+	if ( !isChecking ) {
+		isChecking = true;
+		requestAnimationFrame( () => {
+			isChecking = false;
+			draw.updateColors();
+		} );
+	}
+}
+if ( window.MutationObserver ) {
+	const switches = new MutationObserver( ( changes ) => {
+		// Skins also keep sizes in the style attribute, and change those while scrolling.
+		if ( changes.some( ( change ) => change.attributeName !== 'style' ) ) {
+			checkColors();
+		}
+	} );
+	switches.observe( document.documentElement, { attributes: true } );
+	switches.observe( document.body, { attributes: true } );
+}
+if ( window.matchMedia ) {
+	const computer = window.matchMedia( '(prefers-color-scheme: dark)' );
+	if ( computer.addEventListener ) {
+		computer.addEventListener( 'change', checkColors );
+	}
+}
 
 /**
  * @param {jQuery} $content

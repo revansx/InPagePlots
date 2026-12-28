@@ -79,6 +79,7 @@
 				"ext.inPagePlots/common.js",
 				"ext.inPagePlots/cartesian.js",
 				"ext.inPagePlots/pie.js",
+				"ext.inPagePlots/theme.js",
 				"ext.inPagePlots/draw.js",
 				"lib/echarts/echarts.js"
 			],

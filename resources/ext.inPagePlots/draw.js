@@ -7,6 +7,7 @@
 
 const common = require( './common.js' );
 const registry = require( './registry.js' );
+const theme = require( './theme.js' );
 
 /** Highest PlotSpec version this code can draw */
 const SUPPORTED_VERSION = 1;
@@ -65,10 +66,60 @@ function lockSelection( chart, indexes ) {
 	} );
 }
 
+/** The charts on the page: { el, chart, color } */
+const drawn = new Set();
+
+/**
+ * @param {HTMLElement} el Chart container
+ * @param {boolean} forPrint Paper is white, whatever the screen shows
+ * @return {string} The light text colour the chart has to follow, or '' for its normal look
+ */
+function getTextColor( el, forPrint ) {
+	const color = forPrint ? '' : window.getComputedStyle( el.parentNode ).color;
+	return theme.isLight( color ) ? color : '';
+}
+
+/**
+ * ECharts starts afresh with a new theme, so what the reader hid with the
+ * legend is hidden again.
+ *
+ * @param {Object} chart ECharts instance
+ * @param {string} color
+ */
+function setColors( chart, color ) {
+	const legend = ( chart.getOption().legend || [] )[ 0 ] || {};
+	const selected = legend.selected || {};
+	chart.setTheme( theme.getTheme( color ) );
+	Object.keys( selected ).filter( ( name ) => !selected[ name ] ).forEach( ( name ) => {
+		chart.dispatchAction( { type: 'legendUnSelect', name } );
+	} );
+	// Now, not at the next frame: printing does not wait.
+	chart.getZr().flush();
+}
+
+/**
+ * Give every chart the colours that fit the page as it is now, or paper.
+ *
+ * @param {boolean} [forPrint]
+ */
+function updateColors( forPrint = false ) {
+	drawn.forEach( ( item ) => {
+		if ( !item.el.isConnected ) {
+			drawn.delete( item );
+			return;
+		}
+		const color = getTextColor( item.el, forPrint );
+		if ( color !== item.color ) {
+			item.color = color;
+			setColors( item.chart, color );
+		}
+	} );
+}
+
 /**
  * @param {HTMLElement} el Chart container
  * @param {Object} echarts The ECharts library
- * @param {Object} env { lang, reducedMotion, fontFamily }
+ * @param {Object} env { lang, reducedMotion, fontFamily, forPrint }
  * @return {Object|null} ECharts instance, or null if not drawn
  */
 function drawChart( el, echarts, env ) {
@@ -87,6 +138,7 @@ function drawChart( el, echarts, env ) {
 		return null;
 	}
 
+	const color = getTextColor( el, env.forPrint );
 	let chart;
 	let narrow = null;
 	let width = 0;
@@ -108,7 +160,7 @@ function drawChart( el, echarts, env ) {
 		chart.resize();
 	};
 	try {
-		chart = echarts.init( el, null, { renderer: 'svg' } );
+		chart = echarts.init( el, theme.getTheme( color ), { renderer: 'svg' } );
 		update();
 	} catch ( e ) {
 		mw.log.error( e );
@@ -118,6 +170,8 @@ function drawChart( el, echarts, env ) {
 		showFallback( el, 'inpageplots-draw-failed' );
 		return null;
 	}
+
+	drawn.add( { el, chart, color } );
 
 	if ( spec.options.explode !== undefined ) {
 		lockSelection( chart, require( './pie.js' ).explodedIndexes( spec ) );
@@ -138,4 +192,4 @@ function drawChart( el, echarts, env ) {
 	return chart;
 }
 
-module.exports = { drawChart, readSpec, SUPPORTED_VERSION };
+module.exports = { drawChart, updateColors, readSpec, SUPPORTED_VERSION };

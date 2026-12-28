@@ -18,6 +18,9 @@ function fakeECharts( calls ) {
 	return {
 		init: () => ( {
 			setOption: ( option ) => calls.push( option ),
+			setTheme: ( theme ) => calls.push( { theme } ),
+			getOption: () => ( {} ),
+			getZr: () => ( { flush: () => {} } ),
 			resize: () => {},
 			on: () => {},
 			dispose: () => {}
