@@ -28,9 +28,12 @@ class AttributeSchema {
 	 *
 	 * @param int $defaultHeight
 	 * @param string $defaultTable
+	 * @param string $defaultMode
 	 * @return self
 	 */
-	public static function newCore( int $defaultHeight, string $defaultTable ): self {
+	public static function newCore(
+		int $defaultHeight, string $defaultTable, string $defaultMode = 'auto'
+	): self {
 		$d = static fn ( string $name, string $kind, ...$rest ) => new AttributeDefinition( $name, $kind, ...$rest );
 		return new self( [
 			// Common to all chart types
@@ -45,6 +48,7 @@ class AttributeSchema {
 			$d( 'separator', AttributeDefinition::ENUM, 'comma', [ 'comma', 'semicolon', 'tab' ] ),
 			$d( 'alt', AttributeDefinition::TEXT ),
 			$d( 'table', AttributeDefinition::ENUM, $defaultTable, [ 'collapsed', 'open', 'none' ] ),
+			$d( 'mode', AttributeDefinition::ENUM, $defaultMode, [ 'auto', 'light', 'dark' ] ),
 			// Charts with axes
 			$d( 'xlabel', AttributeDefinition::TEXT ),
 			$d( 'ylabel', AttributeDefinition::TEXT ),

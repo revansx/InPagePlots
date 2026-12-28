@@ -30,7 +30,8 @@ return [
 			$services->get( 'InPagePlots.ChartTypeRegistry' ),
 			AttributeSchema::newCore(
 				$config->get( 'InPagePlotsDefaultHeight' ),
-				$config->get( 'InPagePlotsDataTable' )
+				$config->get( 'InPagePlotsDataTable' ),
+				$config->get( 'InPagePlotsDefaultMode' )
 			),
 			[
 				'maxDataPoints' => $config->get( 'InPagePlotsMaxDataPoints' ),

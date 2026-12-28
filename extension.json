@@ -138,6 +138,10 @@
 		"InPagePlotsDataTable": {
 			"value": "collapsed",
 			"description": "Default for the table attribute: collapsed, open or none."
+		},
+		"InPagePlotsDefaultMode": {
+			"value": "auto",
+			"description": "Default for the mode attribute: auto (light or dark, like the page around the chart), light or dark."
 		}
 	},
 	"manifest_version": 2

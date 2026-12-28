@@ -38,6 +38,7 @@
 * $wgInPagePlotsPalette
 * $wgInPagePlotsDefaultHeight
 * $wgInPagePlotsDataTable
+* $wgInPagePlotsDefaultMode
 }}
 
 The '''InPagePlots''' extension lets editors add bar, line, stacked area, pie and donut charts to any wiki page, with the chart's data written in the page itself as CSV. An editor writes a short <code>&lt;inpageplot&gt;</code> tag with a few options and the data between the tags; readers see a chart.
@@ -140,6 +141,8 @@ Attribute names and values are case-insensitive, except for text such as titles 
 | <code>alt</code> || all || text description for screen readers || generated from the title and type
 |-
 | <code>table</code> || all || <code>collapsed</code>, <code>open</code>, <code>none</code>: the data table under the chart || <code>collapsed</code>
+|-
+| <code>mode</code> || all || <code>auto</code> (light or dark, like the page), <code>light</code>, <code>dark</code> || <code>auto</code>
 |-
 | <code>xlabel</code> || bar, line, area || text for the category axis (the vertical axis when <code>horizontal</code> is set) || none
 |-
@@ -303,6 +306,8 @@ All settings are optional.
 | <code>$wgInPagePlotsDefaultHeight</code> || <code>400</code> || Height in pixels when a tag gives none
 |-
 | <code>$wgInPagePlotsDataTable</code> || <code>'collapsed'</code> || Default for the <code>table</code> attribute
+|-
+| <code>$wgInPagePlotsDefaultMode</code> || <code>'auto'</code> || Default for the <code>mode</code> attribute
 |}
 
 Changes to the renderer or the palette show on a page the next time it is parsed; purge a page to see them at once.

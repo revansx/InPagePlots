@@ -91,8 +91,9 @@ class AttributeSchemaTest extends MediaWikiUnitTestCase {
 	}
 
 	public function testConfiguredDefaults(): void {
-		$schema = AttributeSchema::newCore( 300, 'open' );
+		$schema = AttributeSchema::newCore( 300, 'open', 'dark' );
 		$this->assertSame( 300, $schema->get( 'height' )->default );
 		$this->assertSame( 'open', $schema->get( 'table' )->default );
+		$this->assertSame( 'dark', $schema->get( 'mode' )->default );
 	}
 }

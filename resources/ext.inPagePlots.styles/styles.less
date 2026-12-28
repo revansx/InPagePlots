@@ -18,6 +18,27 @@
 	display: none;
 }
 
+/*
+ * A chart whose mode differs from the page has its own background. The shadow
+ * widens it around the drawing without changing the size of the chart.
+ */
+.ext-inpageplots-chart--on-light,
+.ext-inpageplots-chart--on-dark {
+	width: ~'calc( 100% - 24px )';
+	margin: 12px;
+	border-radius: 2px;
+}
+
+.ext-inpageplots-chart--on-light {
+	background: #fff;
+	box-shadow: 0 0 0 12px #fff;
+}
+
+.ext-inpageplots-chart--on-dark {
+	background: #101418;
+	box-shadow: 0 0 0 12px #101418;
+}
+
 /* Text description for screen readers only */
 .ext-inpageplots-summary {
 	position: absolute;
@@ -76,6 +97,12 @@
 
 /* ECharts sets sizes in pixels, for the screen. On paper, a wider chart is scaled down to fit. */
 @media print {
+	.ext-inpageplots-chart--on-light,
+	.ext-inpageplots-chart--on-dark {
+		background: none;
+		box-shadow: none;
+	}
+
 	.ext-inpageplots-chart[ _echarts_instance_ ],
 	.ext-inpageplots-chart[ _echarts_instance_ ] > div:first-child {
 		width: auto !important;

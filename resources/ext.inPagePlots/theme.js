@@ -70,6 +70,9 @@ function getTheme( color ) {
 	};
 }
 
+/** Text of a dark chart on a light page */
+const LIGHT_TEXT = 'rgb(234,236,240)';
+
 /** Shown on dark pages in place of black */
 const LIGHT_GREY = '#c9ccd3';
 
@@ -89,4 +92,4 @@ function getPalette( colors, color ) {
 		LIGHT_GREY : item );
 }
 
-module.exports = { isLight, getTheme, getPalette };
+module.exports = { LIGHT_TEXT, isLight, getTheme, getPalette };

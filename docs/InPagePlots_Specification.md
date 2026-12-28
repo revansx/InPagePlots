@@ -148,6 +148,7 @@ Two limits come from MediaWiki itself, not from the extension:
 | `direction` | pie, donut | `clockwise`, `counterclockwise`: the order in which slices follow the first | `clockwise` |
 | `shadow` | pie, donut | yes/no: a subtle drop shadow under the slices | `no` |
 | `table` | all | `collapsed`, `open`, `none`: the data table under the chart | the configured default (`collapsed`) |
+| `mode` | all | `auto`, `light`, `dark`: `auto` is light or dark like the page around the chart; the others look the same on every page | the configured default (`auto`) |
 
 Series named in `lines` or `y2` must match a header exactly, and slices named in `explode` must match a label exactly; otherwise the chart is refused with an error naming the unknown series or slice. At least one series must stay on the first value axis. `lines` and `y2` also work on horizontal bar charts. Exploded slices keep their size and order; only their position changes. The drop shadow is a fixed, soft shadow chosen to add depth without changing how large any slice looks; it has no settings of its own. Series on the second axis are not stacked with the others.
 
@@ -279,7 +280,8 @@ The same chart works on desktop and mobile; it adapts to the width it is given.
 - Pie and donut slices are labelled with their share when `percent` is on (the default), and also with their value when `labels` is on.
 - The data table is in a collapsible "Show data" section under the chart, collapsed by default. Editors can change this per chart with `table`, and administrators for the whole wiki.
 - Without JavaScript, no chart is drawn and the data table is shown open in its place, with the title above it.
-- On a dark page, a chart's title, labels, legend, axes and tooltips turn light. They follow the text colour of the page around the chart, in any skin, and change at once when the reader switches modes. The colours of bars, lines and slices stay as the editor set them, except that black and nearly black ones (no part above `#33`) show as light gray on a dark page. Charts always print with dark text.
+- `mode` decides whether a chart has the dark look. With `auto` it does when the page is dark. With `light` or `dark` it is the same on every page, and has a white or near-black background of its own where it differs from the page. Administrators set the default for the whole wiki.
+- With the dark look, a chart's title, labels, legend, axes and tooltips turn light. With `auto` they follow the text colour of the page around the chart, in any skin, and change at once when the reader switches modes. The colours of bars, lines and slices stay as the editor set them, except that black and nearly black ones (no part above `#33`) show as light gray. Charts always print with dark text on white, whatever their mode.
 - Printing uses the chart as drawn on screen; the data table prints if it is open. Charts that nobody has scrolled to yet are drawn when printing starts, so none prints blank. A chart wider than the paper is scaled down to fit, and a chart is not split over two sheets.
 
 **Accessibility**
@@ -388,6 +390,7 @@ The extension works with no configuration; these optional settings in `LocalSett
 | `$wgInPagePlotsPalette` | colour-blind-safe palette of 8 colours | Default series colours, as a list of `#rrggbb` values |
 | `$wgInPagePlotsDefaultHeight` | `400` | Height in pixels when a tag gives none |
 | `$wgInPagePlotsDataTable` | `'collapsed'` | Default for the `table` attribute: `collapsed`, `open` or `none` |
+| `$wgInPagePlotsDefaultMode` | `'auto'` | Default for the `mode` attribute: `auto`, `light` or `dark` |
 
 Changing `$wgInPagePlotsRenderer` or the palette takes effect on a page when its parser cache entry is renewed; pages can be purged to apply it at once.
 

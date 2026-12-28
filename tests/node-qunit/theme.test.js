@@ -70,3 +70,33 @@ QUnit.test( 'a drawn chart follows the page, and prints for white paper', ( asse
 	draw.updateColors();
 	assert.deepEqual( themes.map( ( t ) => t.darkMode ), [ true, false, true, false ] );
 } );
+
+QUnit.test( 'mode decides the look, and adds a background where it differs from the page', ( assert ) => {
+	const wrapper = document.createElement( 'div' );
+	document.body.appendChild( wrapper );
+	registry.register( 'moded', () => ( {} ) );
+	const look = ( mode, pageText, forPrint ) => {
+		wrapper.style.color = pageText;
+		wrapper.innerHTML = '<div></div>';
+		const el = wrapper.firstChild;
+		el.setAttribute( 'data-inpageplots', JSON.stringify( { version: 1, type: 'moded', options: { mode }, data: {} } ) );
+		let dark;
+		draw.drawChart( el, {
+			init: ( e, first ) => {
+				dark = first.darkMode;
+				return { setOption: () => {}, resize: () => {} };
+			}
+		}, { lang: 'en', forPrint } );
+		return ( dark ? 'dark' : 'light' ) + el.className.replace( 'ext-inpageplots-chart--', ' ' );
+	};
+	const onLight = 'rgb(32, 33, 34)';
+	const onDark = 'rgb(245, 247, 255)';
+	assert.strictEqual( look( 'auto', onLight ), 'light' );
+	assert.strictEqual( look( 'auto', onDark ), 'dark' );
+	assert.strictEqual( look( undefined, onDark ), 'dark', 'pages cached before the attribute existed' );
+	assert.strictEqual( look( 'light', onLight ), 'light' );
+	assert.strictEqual( look( 'light', onDark ), 'light on-light' );
+	assert.strictEqual( look( 'dark', onDark ), 'dark' );
+	assert.strictEqual( look( 'dark', onLight ), 'dark on-dark' );
+	assert.strictEqual( look( 'dark', onLight, true ), 'light on-dark', 'paper; the print styles drop the background' );
+} );

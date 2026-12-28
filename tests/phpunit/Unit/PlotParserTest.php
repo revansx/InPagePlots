@@ -86,6 +86,7 @@ class PlotParserTest extends MediaWikiUnitTestCase {
 		$this->assertSame( 'none', $spec->getOption( 'stacked' ) );
 		$this->assertSame( self::PALETTE, $spec->getOption( 'colors' ) );
 		$this->assertSame( 'collapsed', $spec->getOption( 'table' ) );
+		$this->assertSame( 'auto', $spec->getOption( 'mode' ) );
 		$this->assertArrayNotHasKey( 'smooth', $spec->options );
 		$this->assertArrayNotHasKey( 'hole', $spec->options );
 		$this->assertSame( [
@@ -97,6 +98,15 @@ class PlotParserTest extends MediaWikiUnitTestCase {
 				[ 'name' => 'Team B', 'values' => [ 9.0, null, 14.0 ] ],
 			],
 		], $spec->data );
+	}
+
+	public function testMode(): void {
+		foreach ( [ 'bar', 'line', 'area', 'pie', 'donut' ] as $type ) {
+			$input = $type === 'pie' || $type === 'donut' ? "L,V\na,1" : self::BARS;
+			$spec = $this->newParser()->parse( $input, [ 'type' => $type, 'mode' => 'Dark' ] );
+			$this->assertSame( 'dark', $spec->getOption( 'mode' ), $type );
+		}
+		$this->assertPlotError( 'inpageplots-error-bad-enum', self::BARS, [ 'mode' => 'black' ] );
 	}
 
 	public function testVersion(): void {

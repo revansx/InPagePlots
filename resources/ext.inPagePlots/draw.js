@@ -66,17 +66,28 @@ function lockSelection( chart, indexes ) {
 	} );
 }
 
-/** The charts on the page: { el, chart, color, colors } */
+/** The charts on the page: { el, mode, chart, color, colors } */
 const drawn = new Set();
 
 /**
+ * Find the chart's text colour from its mode and the page around it. A chart
+ * whose mode differs from the page gets a background of its own.
+ *
  * @param {HTMLElement} el Chart container
+ * @param {string} mode auto, light or dark
  * @param {boolean} forPrint Paper is white, whatever the screen shows
- * @return {string} The light text colour the chart has to follow, or '' for its normal look
+ * @return {string} A light text colour for the dark look, or '' for the normal look
  */
-function getTextColor( el, forPrint ) {
-	const color = forPrint ? '' : window.getComputedStyle( el.parentNode ).color;
-	return theme.isLight( color ) ? color : '';
+function applyMode( el, mode, forPrint ) {
+	const pageColor = window.getComputedStyle( el.parentNode ).color;
+	const isPageDark = theme.isLight( pageColor );
+	const isDark = mode === 'dark' || ( mode !== 'light' && isPageDark );
+	el.classList.toggle( 'ext-inpageplots-chart--on-light', !isDark && isPageDark );
+	el.classList.toggle( 'ext-inpageplots-chart--on-dark', isDark && !isPageDark );
+	if ( forPrint || !isDark ) {
+		return '';
+	}
+	return isPageDark ? pageColor : theme.LIGHT_TEXT;
 }
 
 /**
@@ -112,7 +123,7 @@ function updateColors( forPrint = false ) {
 			drawn.delete( item );
 			return;
 		}
-		const color = getTextColor( item.el, forPrint );
+		const color = applyMode( item.el, item.mode, forPrint );
 		if ( color !== item.color ) {
 			item.color = color;
 			setColors( item, color );
@@ -142,7 +153,8 @@ function drawChart( el, echarts, env ) {
 		return null;
 	}
 
-	const item = { el, color: getTextColor( el, env.forPrint ), colors: null };
+	const mode = spec.options.mode;
+	const item = { el, mode, color: applyMode( el, mode, env.forPrint ), colors: null };
 	let chart;
 	let narrow = null;
 	let width = 0;

@@ -58,6 +58,7 @@ All settings are optional.
 | `$wgInPagePlotsPalette` | Okabe–Ito, 8 colours | Default series colours |
 | `$wgInPagePlotsDefaultHeight` | `400` | Chart height in pixels when a tag gives none |
 | `$wgInPagePlotsDataTable` | `'collapsed'` | Default for the `table` attribute: `collapsed`, `open` or `none` |
+| `$wgInPagePlotsDefaultMode` | `'auto'` | Default for the `mode` attribute: `auto` (light or dark, like the page), `light` or `dark` |
 
 Pages with charts are listed in the hidden tracking category "Pages with plots", and pages with charts that cannot be drawn in "Pages with broken plots".
 

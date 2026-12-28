@@ -12,7 +12,7 @@ abstract class AbstractChartType implements ChartType {
 	/** Attributes every chart type accepts */
 	public const COMMON_ATTRIBUTES = [
 		'title', 'subtitle', 'height', 'legend', 'colors', 'labels', 'unit',
-		'decimals', 'separator', 'alt', 'table',
+		'decimals', 'separator', 'alt', 'table', 'mode',
 	];
 
 	public function getOwnAttributes(): array {
