@@ -70,4 +70,23 @@ function getTheme( color ) {
 	};
 }
 
-module.exports = { isLight, getTheme };
+/** Shown on dark pages in place of black */
+const LIGHT_GREY = '#c9ccd3';
+
+/**
+ * Black bars, lines and slices would vanish on a dark page.
+ *
+ * @param {string[]} colors
+ * @param {string} color Text colour of the page, as for getTheme()
+ * @return {string[]}
+ */
+function getPalette( colors, color ) {
+	if ( !Array.isArray( colors ) || !isLight( color ) ) {
+		return colors;
+	}
+	// Black and nearly black: no part above #33. Dark blues and reds keep their colour.
+	return colors.map( ( item ) => /^(black|#[0-3]{3}|#([0-2][0-9a-f]|3[0-3]){3})$/i.test( item ) ?
+		LIGHT_GREY : item );
+}
+
+module.exports = { isLight, getTheme, getPalette };

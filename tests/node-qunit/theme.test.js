@@ -30,6 +30,15 @@ QUnit.test( 'light text colours title, legend and axes', ( assert ) => {
 	assert.strictEqual( result.color, undefined, 'series keep the colours the editor chose' );
 } );
 
+QUnit.test( 'black turns light grey on a dark page only', ( assert ) => {
+	const colors = [ '#0072B2', '#000000', '#000', 'black', '#1a1A1a', '#000080', '#333333', '#343434' ];
+	const grey = '#c9ccd3';
+	assert.deepEqual( theme.getPalette( colors, 'rgb(245, 247, 255)' ),
+		[ '#0072B2', grey, grey, grey, grey, '#000080', grey, '#343434' ] );
+	assert.deepEqual( theme.getPalette( colors, '' ), colors );
+	assert.strictEqual( theme.getPalette( undefined, 'rgb(245, 247, 255)' ), undefined );
+} );
+
 QUnit.test( 'a drawn chart follows the page, and prints for white paper', ( assert ) => {
 	const themes = [];
 	const actions = [];

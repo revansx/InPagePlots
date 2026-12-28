@@ -66,7 +66,7 @@ function lockSelection( chart, indexes ) {
 	} );
 }
 
-/** The charts on the page: { el, chart, color } */
+/** The charts on the page: { el, chart, color, colors } */
 const drawn = new Set();
 
 /**
@@ -83,13 +83,17 @@ function getTextColor( el, forPrint ) {
  * ECharts starts afresh with a new theme, so what the reader hid with the
  * legend is hidden again.
  *
- * @param {Object} chart ECharts instance
+ * @param {Object} item One of the drawn charts
  * @param {string} color
  */
-function setColors( chart, color ) {
+function setColors( item, color ) {
+	const { chart, colors } = item;
 	const legend = ( chart.getOption().legend || [] )[ 0 ] || {};
 	const selected = legend.selected || {};
 	chart.setTheme( theme.getTheme( color ) );
+	if ( colors ) {
+		chart.setOption( { color: theme.getPalette( colors, color ) } );
+	}
 	Object.keys( selected ).filter( ( name ) => !selected[ name ] ).forEach( ( name ) => {
 		chart.dispatchAction( { type: 'legendUnSelect', name } );
 	} );
@@ -111,7 +115,7 @@ function updateColors( forPrint = false ) {
 		const color = getTextColor( item.el, forPrint );
 		if ( color !== item.color ) {
 			item.color = color;
-			setColors( item.chart, color );
+			setColors( item, color );
 		}
 	} );
 }
@@ -138,7 +142,7 @@ function drawChart( el, echarts, env ) {
 		return null;
 	}
 
-	const color = getTextColor( el, env.forPrint );
+	const item = { el, color: getTextColor( el, env.forPrint ), colors: null };
 	let chart;
 	let narrow = null;
 	let width = 0;
@@ -147,20 +151,25 @@ function drawChart( el, echarts, env ) {
 		const isNarrow = common.isNarrow( newWidth );
 		if ( isNarrow !== narrow || ( spec.data.layout === 'labelvalue' && newWidth !== width ) ) {
 			narrow = isNarrow;
-			chart.setOption( build( spec, {
+			const option = build( spec, {
 				narrow,
 				width: newWidth,
 				height: el.clientHeight,
 				lang: env.lang,
 				reducedMotion: env.reducedMotion,
 				fontFamily: env.fontFamily
-			} ), true );
+			} );
+			if ( option.color ) {
+				item.colors = option.color;
+				option.color = theme.getPalette( option.color, item.color );
+			}
+			chart.setOption( option, true );
 		}
 		width = newWidth;
 		chart.resize();
 	};
 	try {
-		chart = echarts.init( el, theme.getTheme( color ), { renderer: 'svg' } );
+		chart = echarts.init( el, theme.getTheme( item.color ), { renderer: 'svg' } );
 		update();
 	} catch ( e ) {
 		mw.log.error( e );
@@ -171,7 +180,8 @@ function drawChart( el, echarts, env ) {
 		return null;
 	}
 
-	drawn.add( { el, chart, color } );
+	item.chart = chart;
+	drawn.add( item );
 
 	if ( spec.options.explode !== undefined ) {
 		lockSelection( chart, require( './pie.js' ).explodedIndexes( spec ) );

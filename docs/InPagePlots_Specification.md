@@ -279,7 +279,7 @@ The same chart works on desktop and mobile; it adapts to the width it is given.
 - Pie and donut slices are labelled with their share when `percent` is on (the default), and also with their value when `labels` is on.
 - The data table is in a collapsible "Show data" section under the chart, collapsed by default. Editors can change this per chart with `table`, and administrators for the whole wiki.
 - Without JavaScript, no chart is drawn and the data table is shown open in its place, with the title above it.
-- On a dark page, a chart's title, labels, legend, axes and tooltips turn light. They follow the text colour of the page around the chart, in any skin, and change at once when the reader switches modes. The colours of bars, lines and slices stay as the editor set them. Charts always print with dark text.
+- On a dark page, a chart's title, labels, legend, axes and tooltips turn light. They follow the text colour of the page around the chart, in any skin, and change at once when the reader switches modes. The colours of bars, lines and slices stay as the editor set them, except that black and nearly black ones (no part above `#33`) show as light gray on a dark page. Charts always print with dark text.
 - Printing uses the chart as drawn on screen; the data table prints if it is open. Charts that nobody has scrolled to yet are drawn when printing starts, so none prints blank. A chart wider than the paper is scaled down to fit, and a chart is not split over two sheets.
 
 **Accessibility**
@@ -414,7 +414,7 @@ None of these block v1, but each needs to be stated in the documentation.
 | Dense charts on phones | Many series or dozens of categories can be hard to read on a small screen | Narrow-width layout rules; data table; documented |
 | Categories only | Dates in the first column are not spaced by time, so uneven intervals look even | Documented; time axes listed for a later version |
 | VisualEditor | VisualEditor shows the tag as a block it cannot edit visually; it must be edited in source mode | Documented; VisualEditor support listed for a later version |
-| Dark mode | Bars, lines and slices keep their colours on a dark page, and a very dark one can be hard to see | Text and axes follow the page; dark palettes listed for a later version |
+| Dark mode | Bars, lines and slices keep their colours on a dark page, and a dark one can be hard to see | Text and axes follow the page, and black shows as light gray; dark palettes listed for a later version |
 | Many charts on one page | Each chart costs browser memory and drawing time | Per-page chart limit; charts below the visible area are drawn when they scroll into view |
 | Licence of the bundled library | ECharts is Apache-2.0, which is compatible with GPL-3.0 but not GPL-2.0-only | The extension is GPL-2.0-or-later, so it can be combined and distributed under GPL-3.0; stated in README and COPYING |
 | Server-side renderer fit | A later R renderer cannot match interactive behaviour and may only approximate `y2` and `smooth` | Accepted as known debt; to be settled when that renderer is designed |
