@@ -22,7 +22,13 @@ The extension needs no configuration, no database tables and no server software 
 
 ## Installation
 
-1. Put the extension in `extensions/InPagePlots`.
+1. Get the extension into `extensions/InPagePlots`. The folder must have that name, not the repository's. In the `extensions` directory:
+
+   ```sh
+   git clone https://github.com/revansx/mediawiki-extensions-InPagePlots.git InPagePlots
+   ```
+
+   If you download the ZIP file instead, rename the folder in it to `InPagePlots`.
 2. Add this line to `LocalSettings.php`:
 
    ```php

@@ -19,8 +19,8 @@
 |composer =
 |table1 =
 |license = GPL-2.0-or-later
-|download = {{GithubDownload|revansx|InPagePlots}}
-|readme = [https://github.com/revansx/InPagePlots/blob/main/README.md README]
+|download = {{GithubDownload|revansx|mediawiki-extensions-InPagePlots}}
+|readme = [https://github.com/revansx/mediawiki-extensions-InPagePlots/blob/main/README.md README]
 |changelog =
 |example =
 |namespace =
@@ -78,9 +78,14 @@ File:InPagePlots donut chart example.png|Donut
 == Installation ==
 {{ExtensionInstall
 |repo=InPagePlots
-|download-link=[https://github.com/revansx/InPagePlots/archive/refs/heads/main.zip Download]
+|download-link=[https://github.com/revansx/mediawiki-extensions-InPagePlots/archive/refs/heads/main.zip Download]
 |registration=required
 }}
+The folder must be named <code>InPagePlots</code>. The one in the ZIP file is named <code>mediawiki-extensions-InPagePlots-main</code>, so rename it. With Git, give the folder name when cloning, in the <code>extensions</code> directory:
+
+<syntaxhighlight lang="bash">
+git clone https://github.com/revansx/mediawiki-extensions-InPagePlots.git InPagePlots
+</syntaxhighlight>
 
 == Usage ==
 A chart is one <code>&lt;inpageplot&gt;</code> tag. Its attributes choose the chart type and options; its content is the data as CSV.
@@ -373,7 +378,7 @@ InPagePlots is licensed under GPL-2.0-or-later. The bundled Apache ECharts build
 * [[Extension:Chart]]
 * [[Extension:Graph]] (archived)
 * [[Extension:Semantic Result Formats]]
-* [https://github.com/revansx/InPagePlots Source code on GitHub]
+* [https://github.com/revansx/mediawiki-extensions-InPagePlots Source code on GitHub]
 
 {{OnWikiFarm
 |wikiapiary=

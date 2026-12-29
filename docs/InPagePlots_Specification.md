@@ -568,7 +568,7 @@ Publishing needs a public GitHub repository and a page on mediawiki.org.
 **Publishing checklist**
 
 - [ ] Confirm on mediawiki.org that no extension named InPagePlots exists.
-- [ ] Create the public GitHub repository https://github.com/revansx/InPagePlots with README and COPYING, including the ECharts licence notice.
+- [ ] Create the public GitHub repository https://github.com/revansx/mediawiki-extensions-InPagePlots with README and COPYING, including the ECharts licence notice.
 - [ ] Create `Extension:InPagePlots` on mediawiki.org with the extension infobox, installation steps, the syntax and attribute reference, settings, supported MediaWiki versions and the limitations listed above.
 - [ ] Tag release 1.0.0.
 - [ ] Optionally register with translatewiki.net for translations.
