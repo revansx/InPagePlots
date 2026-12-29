@@ -2,6 +2,7 @@
 
 const cartesian = require( '../../resources/ext.inPagePlots/cartesian.js' );
 const pie = require( '../../resources/ext.inPagePlots/pie.js' );
+const pieLabels = require( '../../resources/ext.inPagePlots/pieLabels.js' );
 const format = require( '../../resources/ext.inPagePlots/format.js' );
 const common = require( '../../resources/ext.inPagePlots/common.js' );
 
@@ -161,7 +162,7 @@ QUnit.test( 'pie and donut options', ( assert ) => {
 	} ), CTX );
 	const series = option.series[ 0 ];
 	assert.true( Array.isArray( series.radius ), 'donut has inner and outer radius' );
-	assert.strictEqual( parseFloat( series.radius[ 0 ] ) / parseFloat( series.radius[ 1 ] ), 0.4 );
+	assert.strictEqual( Math.round( series.radius[ 0 ] / series.radius[ 1 ] * 1000 ), 400 );
 	assert.strictEqual( series.startAngle, 0 );
 	assert.false( series.clockwise );
 	assert.strictEqual( series.selectedMode, 'multiple' );
@@ -171,17 +172,121 @@ QUnit.test( 'pie and donut options', ( assert ) => {
 	assert.deepEqual( pie.explodedIndexes( pieSpec( 'pie', { explode: [ 'b' ] } ) ), [ 1 ] );
 
 	const plain = pie.build( pieSpec( 'pie' ), CTX ).series[ 0 ];
-	assert.strictEqual( typeof plain.radius, 'string', 'pie has one radius' );
+	assert.strictEqual( typeof plain.radius, 'number', 'pie has one radius' );
 	assert.false( plain.selectedMode );
 	assert.strictEqual( plain.itemStyle, undefined, 'no shadow by default' );
 } );
 
 QUnit.test( 'pie labels and tooltip', ( assert ) => {
-	const option = pie.build( pieSpec( 'pie', { labels: true, unit: ' kg' } ), CTX );
-	assert.strictEqual( option.series[ 0 ].label.formatter( { name: 'a', value: 1, percent: 25 } ), 'a: 1 kg (25%)' );
+	const options = { labels: true, unit: ' kg' };
+	const textOfA = ( more ) => pie.build( pieSpec( 'pie', Object.assign( more, options ) ), CTX )
+		.series[ 0 ].label.formatter( { name: 'a' } );
+	assert.strictEqual( textOfA( {} ), 'a\n1 kg (25%)', 'inside' );
+	assert.strictEqual( textOfA( { labelsinside: 'no' } ), 'a: 1 kg (25%)', 'called out' );
+	const option = pie.build( pieSpec( 'pie', options ), CTX );
 	const tip = option.tooltip.formatter( { name: ATTACK, value: 1, percent: 25, marker: '' } );
 	assert.false( tip.includes( '<img' ) );
-	assert.false( pie.build( pieSpec( 'pie' ), NARROW ).series[ 0 ].label.show, 'no slice labels at phone width' );
+} );
+
+QUnit.module( 'pie labels' );
+
+/** Two large slices and eight thin ones with long names */
+const MANY = [ { label: 'Big', value: 50 }, { label: 'Second', value: 34 } ].concat(
+	[ 1, 2, 3, 4, 5, 6, 7, 8 ].map( ( n ) => ( { label: `Rather long label number ${ n }`, value: 2 } ) )
+);
+
+/**
+ * @param {Object} options
+ * @param {Object} [ctx]
+ * @param {Object[]} [items]
+ * @return {Object} { series, height, texts: by slice, null where not labelled }
+ */
+function buildLabels( options, ctx, items ) {
+	const spec = pieSpec( options.hole ? 'donut' : 'pie', options );
+	spec.data.items = items || MANY;
+	let height = null;
+	const series = pie.build( spec, Object.assign( {}, ctx || CTX, { setHeight: ( h ) => {
+		height = h;
+	} } ) ).series[ 0 ];
+	const texts = {};
+	series.data.forEach( ( d ) => {
+		const isShown = series.label.show && !( d.label && d.label.show === false );
+		texts[ d.name ] = isShown ? series.label.formatter( { name: d.name } ) : null;
+	} );
+	return { series, height, texts };
+}
+const insideNames = ( series ) => series.data
+	.filter( ( d ) => d.label && d.label.position === 'inside' ).map( ( d ) => d.name );
+
+QUnit.test( 'slicelabels', ( assert ) => {
+	const shown = ( built ) => Object.values( built.texts ).filter( ( text ) => text !== null ).length;
+	[ CTX, NARROW ].forEach( ( ctx ) => {
+		assert.strictEqual( shown( buildLabels( { slicelabels: 'yes' }, ctx ) ), 10, 'yes labels every slice' );
+		assert.strictEqual( shown( buildLabels( { slicelabels: 'no' }, ctx ) ), 0, 'no labels none' );
+	} );
+	assert.strictEqual( shown( buildLabels( {} ) ), 10, 'auto labels every slice of a wide chart' );
+	const narrow = buildLabels( { slicelabels: 'auto' }, NARROW );
+	assert.deepEqual( insideNames( narrow.series ), [ 'Big', 'Second' ] );
+	assert.strictEqual( shown( narrow ), 2, 'auto has no call-outs in a narrow chart' );
+	assert.strictEqual( shown( buildLabels( { labelsinside: 'no' }, NARROW ) ), 0 );
+
+	const none = { percent: false, labels: false };
+	assert.strictEqual( shown( buildLabels( none ) ), 0, 'nothing to show' );
+	assert.strictEqual( buildLabels( Object.assign( { slicelabels: 'yes' }, none ) ).texts.Big, 'Big', 'names only' );
+} );
+
+QUnit.test( 'labelsinside', ( assert ) => {
+	assert.deepEqual( insideNames( buildLabels( { labelsinside: 'no' } ).series ), [] );
+	assert.deepEqual( insideNames( buildLabels( { labelsinside: 'auto' } ).series ), [ 'Big', 'Second' ] );
+
+	const items = [ { label: 'A name much too long for its slice', value: 15 }, { label: 'b', value: 84 },
+		{ label: 'thin', value: 1 } ];
+	const yes = buildLabels( { labelsinside: 'yes', labels: true }, CTX, items );
+	assert.strictEqual( yes.texts[ items[ 0 ].label ], '15%', 'shortened to the share' );
+	assert.strictEqual( yes.texts.b, 'b\n84 (84%)' );
+	assert.deepEqual( insideNames( yes.series ), [ items[ 0 ].label, 'b' ], 'the thin slice is called out' );
+	const values = buildLabels( { labelsinside: 'yes', labels: true, percent: false }, CTX, items );
+	assert.strictEqual( values.texts[ items[ 0 ].label ], '15', 'shortened to the value' );
+} );
+
+QUnit.test( 'room for labels', ( assert ) => {
+	const low = Object.assign( {}, NARROW, { height: 200 } );
+	assert.strictEqual( buildLabels( {}, low ).height, 200, 'auto keeps the height' );
+	const grown = buildLabels( { slicelabels: 'yes' }, low );
+	assert.true( grown.height > 200 && grown.height <= 1200, `yes grows to ${ grown.height }` );
+	assert.true( grown.series.radius >= 60, `disc of ${ grown.series.radius }` );
+	assert.strictEqual( buildLabels( { slicelabels: 'yes' }, CTX, [ { label: 'a', value: 1 } ] ).height, 400,
+		'no taller than needed' );
+} );
+
+QUnit.test( 'hidden slices, zeros and colours', ( assert ) => {
+	const spec = pieSpec( 'pie', { colors: [ '#000000', '#f0e442' ] } );
+	const light = pie.build( spec, CTX ).series[ 0 ].data.map( ( d ) => d.label.color );
+	assert.deepEqual( light, [ '#fff', '#000' ], 'readable on the slice' );
+	const dark = pie.build( spec, Object.assign( { color: 'rgb(234, 236, 240)' }, CTX ) ).series[ 0 ].data[ 0 ];
+	assert.strictEqual( dark.label.color, '#000', 'black slices are light grey on a dark page' );
+
+	const hidden = pie.build( spec, Object.assign( { hidden: [ 'b' ] }, CTX ) );
+	assert.deepEqual( hidden.legend.selected, { b: false } );
+	assert.strictEqual( hidden.series[ 0 ].label.formatter( { name: 'a' } ), 'a\n100%' );
+
+	const zeros = buildLabels( {}, CTX, [ { label: 'x', value: 0 }, { label: 'y', value: 0 } ] );
+	assert.deepEqual( zeros.texts, { x: 'x\n0%', y: 'y\n0%' } );
+} );
+
+QUnit.test( 'line breaks and fit', ( assert ) => {
+	const measure = ( text ) => text.length;
+	assert.deepEqual( pieLabels.wrap( 'one two three', 7, measure ), [ 'one two', 'three' ] );
+	assert.deepEqual( pieLabels.wrap( 'a abcdefgh', 5, measure ), [ 'a', 'abcde', 'fgh' ] );
+	const size = { width: 40, height: 30 };
+	assert.strictEqual( pieLabels.findInside( { mid: 0, half: 0.05 }, size, 0, 100 ), null, 'thin slice' );
+	assert.true( pieLabels.findInside( { mid: 0, half: 1 }, size, 0, 100 ) > 0 );
+	assert.strictEqual( pieLabels.findInside( { mid: 0, half: 1 }, size, 80, 100 ), null, 'thin ring' );
+
+	const boxes = [ { y: -90, height: 20 }, { y: 0, height: 20 }, { y: 5, height: 20 } ];
+	assert.true( pieLabels.spread( boxes, 90 ) );
+	assert.deepEqual( boxes.map( ( box ) => box.y ), [ -80, -7.5, 12.5 ], 'apart, and within the limits' );
+	assert.false( pieLabels.spread( [ { y: 0, height: 20 }, { y: 0, height: 20 } ], 15 ), 'no room' );
 } );
 
 QUnit.module( 'common' );

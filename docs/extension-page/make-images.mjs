@@ -31,7 +31,8 @@ const page = await browser.newPage( {
 	viewport: { width: 1280, height: 900 },
 	deviceScaleFactor: 2
 } );
-await page.goto( `${ WIKI }/index.php?title=InPagePlots_image_examples` );
+// A light skin: the images are shown on white pages.
+await page.goto( `${ WIKI }/index.php?title=InPagePlots_image_examples&useskin=chameleon` );
 const charts = page.locator( '.ext-inpageplots-chart' );
 const count = await charts.count();
 if ( count !== NAMES.length ) {

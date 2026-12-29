@@ -42,7 +42,7 @@ Pie and donut charts take two columns: label and value.
 
 From templates, use `{{#tag:inpageplot|…|type=line|smooth=yes}}`. In that form yes/no attributes must be written out.
 
-The chart types are `bar`, `line`, `area`, `pie` and `donut`. The full attribute reference, with examples, is in `docs/InPagePlots_Specification.md`.
+The chart types are `bar`, `line`, `area`, `pie` and `donut`. For pie and donut charts, `slicelabels` (`yes`, `no`, `auto`) decides whether slices are labelled, with `yes` making room for the labels at any chart size, and `labelsinside` (`yes`, `no`, `auto`) whether the labels go inside the slices or outside with call-outs. The full attribute reference, with examples, is in `docs/InPagePlots_Specification.md`.
 
 ## Configuration
 
@@ -59,6 +59,8 @@ All settings are optional.
 | `$wgInPagePlotsDefaultHeight` | `400` | Chart height in pixels when a tag gives none |
 | `$wgInPagePlotsDataTable` | `'collapsed'` | Default for the `table` attribute: `collapsed`, `open` or `none` |
 | `$wgInPagePlotsDefaultMode` | `'auto'` | Default for the `mode` attribute: `auto` (light or dark, like the page), `light` or `dark` |
+| `$wgInPagePlotsDefaultSliceLabels` | `'auto'` | Default for the `slicelabels` attribute: `yes`, `no` or `auto` |
+| `$wgInPagePlotsDefaultLabelsInside` | `'auto'` | Default for the `labelsinside` attribute: `yes`, `no` or `auto`. Use `'no'` for call-outs only |
 
 Pages with charts are listed in the hidden tracking category "Pages with plots", and pages with charts that cannot be drawn in "Pages with broken plots".
 

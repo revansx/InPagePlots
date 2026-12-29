@@ -150,6 +150,19 @@ class PlotParserTest extends MediaWikiUnitTestCase {
 		$this->assertSame( [ 'label' => 'Low', 'value' => 40.0 ], $spec->data['items'][2] );
 	}
 
+	public function testSliceLabels(): void {
+		foreach ( [ 'pie', 'donut' ] as $type ) {
+			$default = $this->newParser()->parse( self::SLICES, [ 'type' => $type ] );
+			$this->assertSame( 'auto', $default->getOption( 'slicelabels' ) );
+			$this->assertSame( 'auto', $default->getOption( 'labelsinside' ) );
+			$spec = $this->newParser()->parse( self::SLICES,
+				[ 'type' => $type, 'slicelabels' => 'Yes', 'labelsinside' => 'no' ] );
+			$this->assertSame( 'yes', $spec->getOption( 'slicelabels' ) );
+			$this->assertSame( 'no', $spec->getOption( 'labelsinside' ) );
+		}
+		$this->assertPlotError( 'inpageplots-error-unknown-attribute', self::BARS, [ 'slicelabels' => 'yes' ] );
+	}
+
 	public function testHorizontalWithLinesAndSecondAxis(): void {
 		$spec = $this->newParser()->parse( self::BARS, [ 'horizontal' => '', 'lines' => 'Team B', 'y2' => 'Team B' ] );
 		$this->assertTrue( $spec->getOption( 'horizontal' ) );

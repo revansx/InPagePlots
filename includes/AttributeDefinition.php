@@ -12,6 +12,8 @@ final class AttributeDefinition {
 	public const ENUM = 'enum';
 	/** yes or no; a bare attribute means yes */
 	public const BOOL = 'bool';
+	/** yes, no or auto; a bare attribute means yes */
+	public const YES_NO_AUTO = 'yesnoauto';
 	/** A whole number within a range */
 	public const INT = 'int';
 	/** Any number */

@@ -7,6 +7,8 @@
  *   IPP_WIKI_URL       Script path of the wiki, e.g. https://wiki.example/w (required)
  *   IPP_OUTPUT         Folder for screenshots and results.json (default: e2e-output)
  *   IPP_INSECURE_TLS   "1" to accept a self-signed certificate
+ *   IPP_PARTS          Only these parts, separated by commas (default: all): desktop,
+ *                      mobile, slices, nojs, version, escaping, fifty
  */
 // Installed next to this script by the person running it, not a package.json dependency.
 // eslint-disable-next-line n/no-missing-import
@@ -17,6 +19,8 @@ import path from 'node:path';
 const BASE = ( process.env.IPP_WIKI_URL || '' ).replace( /\/$/, '' );
 const OUT = path.resolve( process.env.IPP_OUTPUT || 'e2e-output' );
 const INSECURE = process.env.IPP_INSECURE_TLS === '1';
+const PARTS = ( process.env.IPP_PARTS || '' ).split( ',' ).filter( Boolean );
+const runs = ( part ) => !PARTS.length || PARTS.includes( part );
 
 if ( !BASE ) {
 	console.error( 'Set IPP_WIKI_URL.' );
@@ -25,6 +29,7 @@ if ( !BASE ) {
 fs.mkdirSync( OUT, { recursive: true } );
 
 const DEMO = 'InPagePlots_demo';
+const SLICES = 'InPagePlots_slice_labels';
 const ESCAPING = 'InPagePlots_escaping_test';
 const FIFTY = 'InPagePlots_fifty_charts';
 /** Charts on the demo page, in order */
@@ -99,7 +104,7 @@ const browser = await chromium.launch();
 const wikiHost = new URL( BASE ).host;
 
 // ---------------------------------------------------------------- Desktop
-for ( const skin of [ 'chameleon', 'vector-2022' ] ) {
+for ( const skin of runs( 'desktop' ) ? [ 'chameleon', 'vector-2022' ] : [] ) {
 	const context = await browser.newContext( { viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: INSECURE } );
 	const page = await context.newPage();
 	const log = watch( page );
@@ -249,7 +254,7 @@ for ( const skin of [ 'chameleon', 'vector-2022' ] ) {
 }
 
 // ---------------------------------------------------------------- Mobile
-for ( const device of [ 'iPhone 13', 'Pixel 7' ] ) {
+for ( const device of runs( 'mobile' ) ? [ 'iPhone 13', 'Pixel 7' ] : [] ) {
 	const context = await browser.newContext( { ...devices[ device ], ignoreHTTPSErrors: INSECURE } );
 	const page = await context.newPage();
 	const log = watch( page );
@@ -282,8 +287,119 @@ for ( const device of [ 'iPhone 13', 'Pixel 7' ] ) {
 	await context.close();
 }
 
+// ---------------------------------------------------------------- Slice labels
+if ( runs( 'slices' ) ) {
+	// In the page: the labels of a pie as drawn, and what is wrong with them
+	const LABELS = `( { chart, el } ) => {
+		const series = chart.getModel().getSeriesByIndex( 0 );
+		const data = series.getData();
+		const problems = [];
+		const labels = [];
+		data.each( ( i ) => {
+			const sector = data.getItemGraphicEl( i );
+			const text = sector.getTextContent();
+			if ( !text || text.ignore || text.invisible || !text.style.text ) {
+				return;
+			}
+			const rect = text.getBoundingRect().clone();
+			rect.applyTransform( text.getComputedTransform() );
+			const inside = data.getItemModel( i ).get( [ 'label', 'position' ] ) === 'inside';
+			const label = { name: data.getName( i ), text: text.style.text, inside,
+				x: rect.x, y: rect.y, x2: rect.x + rect.width, y2: rect.y + rect.height };
+			if ( rect.x < 0 || rect.y < 0 || label.x2 > el.clientWidth || label.y2 > el.clientHeight ) {
+				problems.push( label.name + ' is cut off' );
+			}
+			if ( inside ) {
+				const points = [ [ label.x, label.y ], [ label.x2, label.y ], [ label.x, label.y2 ], [ label.x2, label.y2 ] ];
+				if ( !points.every( ( p ) => sector.contain( p[ 0 ], p[ 1 ] ) ) ) {
+					problems.push( label.name + ' leaves its slice' );
+				}
+			} else {
+				const l = data.getItemLayout( i );
+				const dx = Math.max( label.x - l.cx, 0, l.cx - label.x2 );
+				const dy = Math.max( label.y - l.cy, 0, l.cy - label.y2 );
+				if ( Math.hypot( dx, dy ) < l.r ) {
+					problems.push( label.name + ' is on the disc' );
+				}
+			}
+			labels.forEach( ( other ) => {
+				if ( label.x < other.x2 && other.x < label.x2 && label.y < other.y2 && other.y < label.y2 ) {
+					problems.push( label.name + ' overlaps ' + other.name );
+				}
+			} );
+			labels.push( label );
+		} );
+		return { labels, problems, slices: data.count(), height: el.clientHeight, width: el.clientWidth };
+	}`;
+	const AUTO = 0, INSIDE = 1, OUTSIDE = 2, NONE = 3, MANY = 4, MANY_AUTO = 5, DARK = 6;
+	const sizes = {
+		desktop: { viewport: { width: 1280, height: 900 } },
+		'iPhone 13': devices[ 'iPhone 13' ],
+		'320 px': { viewport: { width: 320, height: 640 } }
+	};
+	await Promise.all( Object.entries( sizes ).map( async ( [ name, device ] ) => {
+		const isWide = name === 'desktop';
+		const context = await browser.newContext( { ...device, ignoreHTTPSErrors: INSECURE } );
+		const page = await context.newPage();
+		const log = watch( page );
+		await page.goto( url( SLICES ), { waitUntil: 'load' } );
+		await waitForModule( page );
+		const n = await scrollAll( page );
+		await page.waitForTimeout( 1500 );
+		const states = [];
+		for ( let i = 0; i < n; i++ ) {
+			states.push( await chartState( page, i, LABELS ) );
+		}
+		const problems = [];
+		states.forEach( ( s, i ) => s.problems.forEach( ( p ) => problems.push( `${ i }: ${ p }` ) ) );
+		check( `${ name }: slice labels are whole and do not overlap`, problems.length === 0, problems.join( ', ' ) );
+		check( `${ name }: slicelabels="yes" labels every slice`, [ INSIDE, OUTSIDE, MANY, DARK ].every(
+			( i ) => states[ i ].labels.length === states[ i ].slices ),
+		states.map( ( s ) => `${ s.labels.length }/${ s.slices }` ).join( ' ' ) );
+		check( `${ name }: slicelabels="no" labels none`, states[ NONE ].labels.length === 0 );
+		check( `${ name }: labelsinside="no" calls out every label`, states[ OUTSIDE ].labels.every( ( l ) => !l.inside ) );
+		check( `${ name }: labelsinside="yes" puts labels inside`, states[ INSIDE ].labels.filter( ( l ) => l.inside ).length >= 3,
+			states[ INSIDE ].labels.map( ( l ) => `${ l.name }: ${ l.inside }` ).join( ', ' ) );
+		check( `${ name }: a low chart grows for its labels, and only that one`, states[ MANY ].height > 200 &&
+			[ AUTO, NONE, MANY_AUTO ].every( ( i ) => states[ i ].height === 400 ), states.map( ( s ) => s.height ).join( ' ' ) );
+		if ( name === 'iPhone 13' ) {
+			check( 'iPhone 13: auto labels the large slices', states[ AUTO ].labels.length >= 3 );
+		}
+		if ( isWide ) {
+			check( 'auto labels every slice of a wide chart', states[ AUTO ].labels.length === states[ AUTO ].slices );
+		} else {
+			check( `${ name }: auto has no call-outs`, [ AUTO, MANY_AUTO ].every(
+				( i ) => states[ i ].labels.every( ( l ) => l.inside ) ),
+			`${ states[ AUTO ].labels.length } inside` );
+		}
+		await page.screenshot( { path: path.join( OUT, `slices-${ name.replace( / /g, '-' ) }.png` ), fullPage: true } );
+
+		// Hide the largest slice as the legend does
+		await chartState( page, OUTSIDE, `( { chart } ) => {
+			chart.dispatchAction( { type: 'legendToggleSelect', name: 'North America' } );
+		}` );
+		await page.waitForTimeout( 1200 );
+		const hidden = await chartState( page, OUTSIDE, LABELS );
+		check( `${ name }: hiding a slice places the other labels anew`, hidden.slices === 4 &&
+			hidden.labels.length === 4 && hidden.problems.length === 0 &&
+			hidden.labels.some( ( l ) => /58/.test( l.text ) ), JSON.stringify( hidden.labels.map( ( l ) => l.text ) ) + hidden.problems );
+		if ( isWide ) {
+			await page.setViewportSize( { width: 420, height: 900 } );
+			await page.waitForTimeout( 1500 );
+			const small = await chartState( page, OUTSIDE, LABELS );
+			check( 'a hidden slice stays hidden, and labels fit, after resizing', small.slices === 4 &&
+				small.labels.length === 4 && small.problems.length === 0, small.problems.join( ', ' ) );
+			await page.setViewportSize( { width: 1280, height: 900 } );
+			await page.waitForTimeout( 1000 );
+			await page.pdf( { path: path.join( OUT, 'print-slices.pdf' ) } );
+		}
+		check( `${ name }: no JavaScript errors from slice labels`, log.errors.length === 0, log.errors.join( ' / ' ) );
+		await context.close();
+	} ) );
+}
+
 // ---------------------------------------------------------------- Without JavaScript
-{
+if ( runs( 'nojs' ) ) {
 	const context = await browser.newContext( { javaScriptEnabled: false, viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: INSECURE } );
 	const page = await context.newPage();
 	await page.goto( url( DEMO ) );
@@ -299,7 +415,7 @@ for ( const device of [ 'iPhone 13', 'Pixel 7' ] ) {
 }
 
 // ---------------------------------------------------------------- Newer PlotSpec version
-{
+if ( runs( 'version' ) ) {
 	const context = await browser.newContext( { viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: INSECURE } );
 	const page = await context.newPage();
 	const log = watch( page );
@@ -320,7 +436,7 @@ for ( const device of [ 'iPhone 13', 'Pixel 7' ] ) {
 }
 
 // ---------------------------------------------------------------- Escaping
-{
+if ( runs( 'escaping' ) ) {
 	const context = await browser.newContext( { viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: INSECURE } );
 	const page = await context.newPage();
 	const log = watch( page );
@@ -349,7 +465,7 @@ for ( const device of [ 'iPhone 13', 'Pixel 7' ] ) {
 }
 
 // ---------------------------------------------------------------- Fifty charts on a phone
-{
+if ( runs( 'fifty' ) ) {
 	const context = await browser.newContext( { ...devices[ 'Pixel 7' ], ignoreHTTPSErrors: INSECURE } );
 	const page = await context.newPage();
 	const log = watch( page );

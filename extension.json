@@ -79,6 +79,8 @@
 				"ext.inPagePlots/common.js",
 				"ext.inPagePlots/cartesian.js",
 				"ext.inPagePlots/pie.js",
+				"ext.inPagePlots/pieLabels.js",
+				"ext.inPagePlots/canvas.js",
 				"ext.inPagePlots/theme.js",
 				"ext.inPagePlots/draw.js",
 				"lib/echarts/echarts.js"
@@ -142,6 +144,14 @@
 		"InPagePlotsDefaultMode": {
 			"value": "auto",
 			"description": "Default for the mode attribute: auto (light or dark, like the page around the chart), light or dark."
+		},
+		"InPagePlotsDefaultSliceLabels": {
+			"value": "auto",
+			"description": "Default for the slicelabels attribute of pie and donut charts: yes, no or auto."
+		},
+		"InPagePlotsDefaultLabelsInside": {
+			"value": "auto",
+			"description": "Default for the labelsinside attribute of pie and donut charts: yes, no (call-outs only) or auto."
 		}
 	},
 	"manifest_version": 2

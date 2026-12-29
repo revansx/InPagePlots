@@ -11,6 +11,8 @@ class AttributeSchema {
 
 	private const NUMBER_PATTERN = '/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/';
 
+	private const YES_NO_AUTO = [ 'yes', 'no', 'auto' ];
+
 	/** @var AttributeDefinition[] */
 	private array $definitions = [];
 
@@ -29,10 +31,13 @@ class AttributeSchema {
 	 * @param int $defaultHeight
 	 * @param string $defaultTable
 	 * @param string $defaultMode
+	 * @param mixed $defaultSliceLabels yes, no or auto, as configured
+	 * @param mixed $defaultLabelsInside yes, no or auto, as configured
 	 * @return self
 	 */
 	public static function newCore(
-		int $defaultHeight, string $defaultTable, string $defaultMode = 'auto'
+		int $defaultHeight, string $defaultTable, string $defaultMode = 'auto',
+		mixed $defaultSliceLabels = 'auto', mixed $defaultLabelsInside = 'auto'
 	): self {
 		$d = static fn ( string $name, string $kind, ...$rest ) => new AttributeDefinition( $name, $kind, ...$rest );
 		return new self( [
@@ -66,6 +71,8 @@ class AttributeSchema {
 			// Pie and donut
 			$d( 'hole', AttributeDefinition::INT, 50, [], 20, 80 ),
 			$d( 'percent', AttributeDefinition::BOOL, true ),
+			$d( 'slicelabels', AttributeDefinition::YES_NO_AUTO, self::readYesNoAuto( $defaultSliceLabels ) ),
+			$d( 'labelsinside', AttributeDefinition::YES_NO_AUTO, self::readYesNoAuto( $defaultLabelsInside ) ),
 			$d( 'explode', AttributeDefinition::NAMES, [] ),
 			$d( 'explodeoffset', AttributeDefinition::INT, 10, [], 5, 40 ),
 			$d( 'start', AttributeDefinition::INT, 0, [], 0, 359 ),
@@ -133,6 +140,16 @@ class AttributeSchema {
 				}
 				return $bool;
 
+			case AttributeDefinition::YES_NO_AUTO:
+				if ( $word === '' ) {
+					return 'yes';
+				}
+				if ( !in_array( $word, self::YES_NO_AUTO, true ) ) {
+					throw new PlotException( 'inpageplots-error-bad-enum',
+						[ $def->name, $value, implode( ', ', self::YES_NO_AUTO ) ] );
+				}
+				return $word;
+
 			case AttributeDefinition::STACKED:
 				if ( $word === 'percent' ) {
 					return 'percent';
@@ -195,6 +212,21 @@ class AttributeSchema {
 		}
 		$number = (float)$text;
 		return is_finite( $number ) ? $number : null;
+	}
+
+	/**
+	 * A yes/no/auto setting. Administrators may write true and false, as in
+	 * most MediaWiki settings; anything unknown is auto.
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	private static function readYesNoAuto( mixed $value ): string {
+		if ( is_bool( $value ) ) {
+			return $value ? 'yes' : 'no';
+		}
+		$word = is_string( $value ) ? strtolower( trim( $value ) ) : '';
+		return in_array( $word, self::YES_NO_AUTO, true ) ? $word : 'auto';
 	}
 
 	private static function parseBool( string $word ): ?bool {

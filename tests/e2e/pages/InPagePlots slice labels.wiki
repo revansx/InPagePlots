@@ -1,0 +1,85 @@
+Pie and donut charts with every combination of slice labels that the browser walkthrough checks.
+
+== Everything auto ==
+<inpageplot type="pie" title="Auto" labels>
+Region,Requests
+North America,420
+Europe,310
+Asia,180
+Africa,25
+Oceania,15
+</inpageplot>
+
+== Forced, inside ==
+<inpageplot type="pie" title="Forced, inside" slicelabels="yes" labelsinside="yes" labels legend="none">
+Region,Requests
+North America,420
+Europe,310
+Asia,180
+Africa,25
+Oceania,15
+</inpageplot>
+
+== Forced, outside ==
+<inpageplot type="donut" title="Forced, outside" slicelabels="yes" labelsinside="no" labels explode="Asia" explodeoffset="20">
+Region,Requests
+North America,420
+Europe,310
+Asia,180
+Africa,25
+Oceania,15
+</inpageplot>
+
+== No labels ==
+<inpageplot type="pie" title="No labels" slicelabels="no">
+Region,Requests
+North America,420
+Europe,310
+Asia,180
+Africa,25
+Oceania,15
+</inpageplot>
+
+== Many slices, low chart ==
+<inpageplot type="pie" title="Many slices" slicelabels="yes" labels height="200" legend="bottom">
+Item,Hours
+Planning and scheduling,40
+Facility maintenance,31
+Test operations,25
+Data analysis,14
+Safety reviews,9
+Training,7
+Procurement,6
+Travel,5
+Configuration management,4
+Meetings,4
+Reporting,3
+Other,2
+</inpageplot>
+
+== Many slices, auto ==
+<inpageplot type="donut" title="Many slices, auto" explode="Test operations">
+Item,Hours
+Planning and scheduling,40
+Facility maintenance,31
+Test operations,25
+Data analysis,14
+Safety reviews,9
+Training,7
+Procurement,6
+Travel,5
+Configuration management,4
+Meetings,4
+Reporting,3
+Other,2
+</inpageplot>
+
+== Dark chart, names only ==
+<inpageplot type="donut" mode="dark" title="Names only" slicelabels labelsinside percent="no" explode="Europe">
+Region,Requests
+North America,420
+Europe,310
+Asia,180
+Africa,25
+Oceania,15
+</inpageplot>

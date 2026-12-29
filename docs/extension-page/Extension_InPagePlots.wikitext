@@ -39,6 +39,8 @@
 * $wgInPagePlotsDefaultHeight
 * $wgInPagePlotsDataTable
 * $wgInPagePlotsDefaultMode
+* $wgInPagePlotsDefaultSliceLabels
+* $wgInPagePlotsDefaultLabelsInside
 }}
 
 The '''InPagePlots''' extension lets editors add bar, line, stacked area, pie and donut charts to any wiki page, with the chart's data written in the page itself as CSV. An editor writes a short <code>&lt;inpageplot&gt;</code> tag with a few options and the data between the tags; readers see a chart.
@@ -62,6 +64,7 @@ File:InPagePlots donut chart example.png|Donut
 * Area charts: overlapping, stacked or 100&nbsp;% stacked
 * Pie and donut charts, with pulled-out ("exploded") slices, a chosen start angle and direction, and an optional drop shadow
 * Bar charts with some series drawn as lines, and a second value axis
+* Labels inside the slices of a pie or donut, or outside with call-outs, chosen by the editor or by what fits
 * Titles, axis labels, value ranges, value labels, units, legend position, colours and height
 * A "Show data" table under every chart, and the table alone when JavaScript is off
 * Works on phones: charts resize, and the layout adapts below 600 pixels
@@ -167,6 +170,10 @@ Attribute names and values are case-insensitive, except for text such as titles 
 | <code>markers</code> || line, area || yes/no: a dot at each value || <code>yes</code> for line, <code>no</code> for area
 |-
 | <code>percent</code> || pie, donut || yes/no: show each slice's share in labels and tooltips || <code>yes</code>
+|-
+| <code>slicelabels</code> || pie, donut || <code>yes</code> (label every slice at any chart size, and make room for the labels), <code>no</code>, <code>auto</code> (label slices where there is room) || <code>auto</code>
+|-
+| <code>labelsinside</code> || pie, donut || <code>yes</code> (inside the slices; labels that do not fit are shortened, then called out), <code>no</code> (all outside, with call-outs), <code>auto</code> (inside where the full label fits) || <code>auto</code>
 |-
 | <code>explode</code> || pie, donut || comma-separated slice labels to pull out from the centre || none
 |-
@@ -280,7 +287,8 @@ Pages with charts are added to the hidden tracking category "Pages with plots", 
 * Charts fill the width of their container and redraw when it changes, for example when a phone is rotated.
 * Tooltips show the category, series and value; they open on hover with a mouse and on tap on a touch screen.
 * Clicking or tapping a legend entry hides or shows that series.
-* Below 600 pixels the legend becomes a scrolling row, long category labels are turned and shortened (the full label stays in the tooltip), and pie and donut slices drop their outside labels.
+* Below 600 pixels the legend becomes a scrolling row, long category labels are turned and shortened (the full label stays in the tooltip), and pie and donut slices show only the labels that fit inside them, unless <code>slicelabels</code> is <code>yes</code>.
+* With <code>slicelabels="yes"</code> a pie or donut chart is drawn taller than its <code>height</code> when the labels need it.
 * A "Show data" button under each chart shows its data as a table. Without JavaScript the table is shown in place of the chart.
 * Charts are drawn only when they are about to scroll into view, so pages with many charts stay fast.
 * Each chart has an accessible name (from <code>alt</code>, or the chart type and title) and a short text description of its series and categories for screen readers; the data table is the full alternative. The default colours stay distinguishable with the common forms of colour blindness.
@@ -308,6 +316,10 @@ All settings are optional.
 | <code>$wgInPagePlotsDataTable</code> || <code>'collapsed'</code> || Default for the <code>table</code> attribute
 |-
 | <code>$wgInPagePlotsDefaultMode</code> || <code>'auto'</code> || Default for the <code>mode</code> attribute
+|-
+| <code>$wgInPagePlotsDefaultSliceLabels</code> || <code>'auto'</code> || Default for the <code>slicelabels</code> attribute
+|-
+| <code>$wgInPagePlotsDefaultLabelsInside</code> || <code>'auto'</code> || Default for the <code>labelsinside</code> attribute; <code>'no'</code> gives call-outs only
 |}
 
 Changes to the renderer or the palette show on a page the next time it is parsed; purge a page to see them at once.

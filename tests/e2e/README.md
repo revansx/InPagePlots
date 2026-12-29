@@ -7,6 +7,8 @@ wiki. It is read-only: it saves nothing. It covers:
 - the "Show data" button, `table="open"`, and the error box
 - tooltips on hover, legend toggling, exploded slices staying out when
   slices are clicked, pie start angle and direction, the drop shadow
+- slice labels: which are shown, inside or called out, none cut off or
+  overlapping, on desktop and phone, after hiding a slice, and in print
 - redrawing on resize, the narrow layout, and printing
 - phone emulation (iPhone 13 and Pixel 7, in Chromium): fit, narrow layout,
   tap tooltips, tapping "Show data"
@@ -24,6 +26,7 @@ The extension enabled, and these pages, whose wikitext is kept in
 | Page | Content |
 | --- | --- |
 | `InPagePlots demo` | The specification's examples, two charts fed by Semantic MediaWiki through `Template:InPagePlots SMW chart`, and one invalid chart |
+| `InPagePlots slice labels` | Pie and donut charts with each setting of `slicelabels` and `labelsinside` |
 | `InPagePlots escaping test` | A chart whose title, labels and unit contain HTML and script |
 | `InPagePlots fifty charts` | 50 charts of 100 values each |
 
@@ -47,3 +50,12 @@ IPP_WIKI_URL=https://wiki.example/w IPP_INSECURE_TLS=1 node walkthrough.mjs
 `IPP_INSECURE_TLS=1` for a self-signed certificate. Results print as PASS/FAIL
 lines; screenshots, a print PDF and `results.json` go to `IPP_OUTPUT`
 (default `e2e-output`). The exit code is 0 when every check passes.
+
+`IPP_PARTS=desktop,slices` runs only those parts, so that parts can run at the
+same time, each with its own `IPP_OUTPUT`. Run `fifty` on its own: it measures
+time.
+
+The wiki must let people read without logging in. For a wiki that does not,
+run a private server on the same machine (`php -S 127.0.0.1:…` with
+`MW_CONFIG_FILE` set to a file that loads the wiki's `LocalSettings.php` and
+allows reading) instead of opening the wiki.

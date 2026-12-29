@@ -28,6 +28,10 @@ class AttributeSchemaTest extends MediaWikiUnitTestCase {
 			'stacked percent' => [ 'stacked', 'PERCENT', 'percent' ],
 			'stacked no' => [ 'stacked', 'no', 'none' ],
 			'enum case' => [ 'legend', 'Top', 'top' ],
+			'yes/no/auto bare' => [ 'slicelabels', '', 'yes' ],
+			'yes/no/auto yes' => [ 'labelsinside', 'Yes', 'yes' ],
+			'yes/no/auto no' => [ 'labelsinside', 'no', 'no' ],
+			'yes/no/auto auto' => [ 'slicelabels', ' AUTO ', 'auto' ],
 			'int' => [ 'height', '250', 250 ],
 			'int bounds' => [ 'start', '359', 359 ],
 			'number' => [ 'ymin', '-2.5e3', -2500.0 ],
@@ -55,6 +59,7 @@ class AttributeSchemaTest extends MediaWikiUnitTestCase {
 			'bool' => [ 'labels', 'maybe', 'inpageplots-error-bad-bool' ],
 			'enum' => [ 'legend', 'middle', 'inpageplots-error-bad-enum' ],
 			'stacked' => [ 'stacked', 'sometimes', 'inpageplots-error-bad-enum' ],
+			'yes/no/auto' => [ 'slicelabels', 'always', 'inpageplots-error-bad-enum' ],
 			'int low' => [ 'height', '149', 'inpageplots-error-bad-int' ],
 			'int high' => [ 'hole', '81', 'inpageplots-error-bad-int' ],
 			'int not number' => [ 'height', '20px', 'inpageplots-error-bad-int' ],
@@ -95,5 +100,23 @@ class AttributeSchemaTest extends MediaWikiUnitTestCase {
 		$this->assertSame( 300, $schema->get( 'height' )->default );
 		$this->assertSame( 'open', $schema->get( 'table' )->default );
 		$this->assertSame( 'dark', $schema->get( 'mode' )->default );
+		$this->assertSame( 'auto', $schema->get( 'slicelabels' )->default );
+		$this->assertSame( 'auto', $schema->get( 'labelsinside' )->default );
+	}
+
+	public static function provideYesNoAutoSettings(): array {
+		return [
+			[ 'yes', 'yes' ], [ 'No', 'no' ], [ 'auto', 'auto' ],
+			[ true, 'yes' ], [ false, 'no' ], [ 'sometimes', 'auto' ], [ null, 'auto' ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideYesNoAutoSettings
+	 */
+	public function testYesNoAutoSettings( $setting, string $expected ): void {
+		$schema = AttributeSchema::newCore( 400, 'collapsed', 'auto', $setting, $setting );
+		$this->assertSame( $expected, $schema->get( 'slicelabels' )->default );
+		$this->assertSame( $expected, $schema->get( 'labelsinside' )->default );
 	}
 }

@@ -5,6 +5,9 @@
 
 const common = require( './common.js' );
 const format = require( './format.js' );
+const theme = require( './theme.js' );
+const canvas = require( './canvas.js' );
+const pieLabels = require( './pieLabels.js' );
 
 /**
  * The spec's start angle (clockwise from 12 o'clock) as ECharts' start
@@ -35,8 +38,29 @@ function explodedIndexes( spec ) {
 }
 
 /**
+ * ECharts keeps a separate label position for slices that are pulled out,
+ * which labelLayout does not change.
+ *
+ * @param {Object} element The slice as drawn by ECharts
+ * @param {Object} slice
+ * @param {Object} label
+ */
+function movePulledLabel( element, slice, label ) {
+	const text = element && element.getTextContent();
+	if ( text ) {
+		Object.assign( text.ensureState( 'select' ), {
+			x: label.x + slice.offset * Math.cos( slice.mid ),
+			y: label.y + slice.offset * Math.sin( slice.mid )
+		} );
+	}
+}
+
+/**
  * @param {Object} spec PlotSpec
- * @param {Object} ctx { narrow, lang, reducedMotion }
+ * @param {Object} ctx { narrow, width, height, lang, reducedMotion, fontFamily,
+ *  color: text colour of a dark page, hidden: slices hidden with the legend,
+ *  setHeight: asks for a chart of another height,
+ *  getSliceElement: ( index ) => the slice as drawn }
  * @return {Object} ECharts option
  */
 function build( spec, ctx ) {
@@ -46,52 +70,77 @@ function build( spec, ctx ) {
 	const exploded = new Set( explodedIndexes( spec ) );
 	const option = common.buildBase( spec, ctx );
 	const m = common.margins( o, ctx );
+	const plan = pieLabels.arrange( spec, ctx, m, { value: formatValue, percent: formatPercent } );
+	if ( ctx.setHeight ) {
+		ctx.setHeight( plan.height );
+	}
 
-	// Fit the disc between the title and legend. ECharts measures the radius
-	// as a share of half the smaller side, and the centre as a share of
-	// each side.
-	const width = ctx.width || 600;
-	const height = ctx.height || 400;
-	const showLabels = !!( o.labels || o.percent ) && !ctx.narrow;
-	const room = Math.max( 40, height - m.top - m.bottom );
-	const cap = showLabels ? 60 : 75;
-	const radius = Math.max( 15, Math.min( cap, room / Math.min( width, height ) * 100 * 0.9 ) );
-	const cx = 50 + ( m.left - m.right ) / 2 / width * 100;
-	const cy = ( m.top + ( height - m.bottom ) ) / 2 / height * 100;
+	const hidden = ctx.hidden || [];
+	if ( hidden.length ) {
+		option.legend.selected = {};
+		hidden.forEach( ( name ) => {
+			option.legend.selected[ name ] = false;
+		} );
+	}
 
-	const label = ( p ) => {
-		let text = p.name;
-		if ( o.labels ) {
-			text += ': ' + formatValue( p.value );
+	const colors = theme.getPalette( o.colors, ctx.color );
+	const getLabel = ( item, i ) => {
+		const label = plan.labels.get( item.label );
+		if ( !label ) {
+			return { label: { show: false }, labelLine: { show: false } };
 		}
-		if ( o.percent ) {
-			text += ' (' + formatPercent( p.percent ) + ')';
+		if ( label.inside ) {
+			return {
+				label: { position: 'inside', color: canvas.getReadableColor( colors[ i % colors.length ] ) },
+				labelLine: { show: false }
+			};
 		}
-		return text;
+		return {};
 	};
 
 	const series = {
 		type: 'pie',
-		radius: spec.type === 'donut' ?
-			[ ( radius * ( o.hole || 50 ) / 100 ).toFixed( 1 ) + '%', radius.toFixed( 1 ) + '%' ] :
-			radius.toFixed( 1 ) + '%',
-		center: [ cx.toFixed( 1 ) + '%', cy.toFixed( 1 ) + '%' ],
+		center: plan.center,
+		radius: spec.type === 'donut' ? [ plan.inner, plan.radius ] : plan.radius,
 		startAngle: toEChartsAngle( o.start ),
 		clockwise: o.direction !== 'counterclockwise',
 		selectedMode: exploded.size ? 'multiple' : false,
 		selectedOffset: o.explodeoffset || 10,
-		avoidLabelOverlap: true,
+		// pieLabels.js has done that.
+		avoidLabelOverlap: false,
 		label: {
-			show: showLabels,
-			formatter: label,
-			fontSize: 12
+			show: plan.labels.size > 0,
+			formatter: ( p ) => ( plan.labels.get( p.name ) || { text: '' } ).text,
+			fontSize: pieLabels.FONT_SIZE,
+			lineHeight: pieLabels.LINE_HEIGHT,
+			// The lines are already broken to fit.
+			overflow: 'none'
 		},
-		labelLine: { show: showLabels },
-		data: spec.data.items.map( ( item, i ) => ( {
+		labelLine: { show: plan.labels.size > 0 },
+		labelLayout: ( p ) => {
+			// Hidden slices are not counted in dataIndex.
+			const slice = plan.slices[ p.dataIndex ];
+			const label = slice && plan.labels.get( slice.label );
+			if ( !label ) {
+				return {};
+			}
+			if ( slice.offset && ctx.getSliceElement ) {
+				movePulledLabel( ctx.getSliceElement( p.dataIndex ), slice, label );
+			}
+			return {
+				x: label.x,
+				y: label.y,
+				align: label.align,
+				verticalAlign: 'middle',
+				labelLinePoints: label.points,
+				hideOverlap: !plan.forced && !label.inside
+			};
+		},
+		data: spec.data.items.map( ( item, i ) => Object.assign( {
 			name: item.label,
 			value: item.value,
 			selected: exploded.has( i )
-		} ) )
+		}, getLabel( item, i ) ) )
 	};
 	if ( o.shadow ) {
 		series.itemStyle = {
@@ -103,6 +152,7 @@ function build( spec, ctx ) {
 	}
 	option.series = [ series ];
 
+	const percents = new Map( plan.slices.map( ( slice ) => [ slice.label, slice.percent ] ) );
 	option.tooltip = {
 		trigger: 'item',
 		triggerOn: 'mousemove|click',
@@ -110,7 +160,8 @@ function build( spec, ctx ) {
 		formatter: ( p ) => {
 			let text = formatValue( p.value );
 			if ( o.percent ) {
-				text += ' (' + formatPercent( p.percent ) + ')';
+				// The same rounding as in the labels
+				text += ' (' + formatPercent( percents.has( p.name ) ? percents.get( p.name ) : p.percent ) + ')';
 			}
 			return p.marker + common.escape( p.name ) + ': <b>' + common.escape( text ) + '</b>';
 		}

@@ -142,6 +142,8 @@ Two limits come from MediaWiki itself, not from the extension:
 | `markers` | line, area | yes/no: a dot at each value | `yes` for line, `no` for area |
 | `hole` | donut | size of the centre hole, 20 to 80 percent of the radius | `50` |
 | `percent` | pie, donut | yes/no: show each slice's share in labels and tooltips | `yes` |
+| `slicelabels` | pie, donut | `yes`, `no`, `auto`: whether slices are labelled. `yes` labels every slice at any chart size and makes room for the labels; `auto` labels them where there is room | the configured default (`auto`) |
+| `labelsinside` | pie, donut | `yes`, `no`, `auto`: whether labels go inside the slices, or outside with call-out lines; `auto` decides for each slice | the configured default (`auto`) |
 | `explode` | pie, donut | comma-separated slice labels to pull out from the centre | none |
 | `explodeoffset` | pie, donut | distance an exploded slice is pulled out, 5 to 40 pixels | `10` |
 | `start` | pie, donut | angle where the first slice begins, 0 to 359 degrees, measured clockwise from 12 o'clock | `0` |
@@ -151,6 +153,8 @@ Two limits come from MediaWiki itself, not from the extension:
 | `mode` | all | `auto`, `light`, `dark`: `auto` is light or dark like the page around the chart; the others look the same on every page | the configured default (`auto`) |
 
 Series named in `lines` or `y2` must match a header exactly, and slices named in `explode` must match a label exactly; otherwise the chart is refused with an error naming the unknown series or slice. At least one series must stay on the first value axis. `lines` and `y2` also work on horizontal bar charts. Exploded slices keep their size and order; only their position changes. The drop shadow is a fixed, soft shadow chosen to add depth without changing how large any slice looks; it has no settings of its own. Series on the second axis are not stacked with the others.
+
+`slicelabels` and `labelsinside` can also be written bare, which means `yes`. What a label says is decided by `labels` (the value) and `percent` (the share). See "Slice labels" for the exact rules.
 
 ### More examples
 
@@ -185,6 +189,19 @@ Critical,3
 High,11
 Medium,24
 Low,40
+</inpageplot>
+```
+
+Pie chart that is always fully labelled, inside the slices where possible, also on phones:
+
+```
+<inpageplot type="pie" title="Requests by region" slicelabels="yes" labelsinside="yes" legend="none">
+Region,Requests
+North America,420
+Europe,310
+Asia,180
+Africa,25
+Oceania,15
 </inpageplot>
 ```
 
@@ -269,20 +286,44 @@ Meza's Apache configuration (`/etc/httpd/conf/httpd.conf`, the `Header set Cache
 
 The same chart works on desktop and mobile; it adapts to the width it is given.
 
-- The chart fills the width of its container and redraws when that width changes, for example when a phone is rotated or a sidebar is collapsed. Its height is the `height` attribute.
+- The chart fills the width of its container and redraws when that width changes, for example when a phone is rotated or a sidebar is collapsed. Its height is the `height` attribute, except that a pie or donut chart with `slicelabels="yes"` grows taller when its labels need it.
 - Tooltips show the category, series and value. They open on hover with a mouse and on tap on a touch screen.
 - Clicking or tapping a legend entry hides or shows that series.
 - When the chart is narrower than 600 pixels:
   - the legend becomes a single scrolling row;
   - category labels that do not fit are turned 45° and, if still too long, shortened with an ellipsis; the full label stays in the tooltip;
   - titles and labels use a smaller font;
-  - pie and donut slices drop their outside labels; the legend and tooltips still name them.
+  - pie and donut slices show only the labels that fit inside them, unless `slicelabels` says otherwise; the legend and tooltips still name every slice.
 - Pie and donut slices are labelled with their share when `percent` is on (the default), and also with their value when `labels` is on.
 - The data table is in a collapsible "Show data" section under the chart, collapsed by default. Editors can change this per chart with `table`, and administrators for the whole wiki.
 - Without JavaScript, no chart is drawn and the data table is shown open in its place, with the title above it.
 - `mode` decides whether a chart has the dark look. With `auto` it does when the page is dark. With `light` or `dark` it is the same on every page, and has a white or near-black background of its own where it differs from the page. Administrators set the default for the whole wiki.
 - With the dark look, a chart's title, labels, legend, axes and tooltips turn light. With `auto` they follow the text colour of the page around the chart, in any skin, and change at once when the reader switches modes. The colours of bars, lines and slices stay as the editor set them, except that black and nearly black ones (no part above `#33`) show as light gray. Charts always print with dark text on white, whatever their mode.
 - Printing uses the chart as drawn on screen; the data table prints if it is open. Charts that nobody has scrolled to yet are drawn when printing starts, so none prints blank. A chart wider than the paper is scaled down to fit, and a chart is not split over two sheets.
+
+**Slice labels**
+
+`slicelabels` decides whether the slices of a pie or donut chart are labelled:
+
+| `slicelabels` | 600 pixels and wider | Narrower than 600 pixels |
+| --- | --- | --- |
+| `yes` | Every slice is labelled | Every slice is labelled |
+| `auto` | Slices are labelled; a call-out that would still overlap another is left out | Only labels that fit inside their slice are shown; no call-outs |
+| `no` | No labels | No labels |
+
+`labelsinside` decides where the labels go:
+
+| `labelsinside` | Placement |
+| --- | --- |
+| `yes` | Inside the slice. If the full label does not fit, only the share, or the value when `percent` is off. If that does not fit either, outside with a call-out |
+| `auto` | Inside the slice if the full label fits, otherwise outside with a call-out |
+| `no` | All outside, with call-outs |
+
+- An inside label has the slice's name on one line and its numbers on the next, in black or white, whichever contrasts better with the slice. An outside label is one line, `Name: value (share)`, and wraps only when a slightly smaller disc would not leave room for it.
+- With both `labels` and `percent` off, `slicelabels="yes"` shows the names only, and `auto` shows no labels.
+- To make room for call-outs, the disc is drawn smaller, but not less than 160 pixels across, or less where the column is too narrow for that and the labels. If the labels still do not fit, `slicelabels="yes"` makes the chart taller than its `height`, up to 1200 pixels. `auto` never changes the height.
+- A chart grows when it is drawn, as it is about to scroll into view, so the text below it can move.
+- The fit is worked out again when the chart's width changes and when a slice is hidden or shown with the legend. It takes pulled-out slices and the donut's hole into account. A chart that has grown does not get shorter when a slice is hidden.
 
 **Accessibility**
 
@@ -343,6 +384,7 @@ The extension is built so that each kind of future change touches one place and 
 - Charts are drawn with ECharts' SVG renderer, which keeps them sharp at any zoom level and in print.
 - An `IntersectionObserver` delays drawing each chart until it is about to scroll into view, so long pages with many charts stay fast. A `beforeprint` listener draws the rest at once, without animation. A chart type from another extension prints this way only if its modules are already loaded.
 - A `ResizeObserver` on each container calls ECharts' `resize()`, and applies the narrow-width layout below 600 pixels.
+- `pieLabels.js` works out where each slice label goes, how it wraps, and the size of the disc and chart, and hands ECharts finished positions; ECharts' own label arrangement is not used. A builder can ask for a taller chart through `ctx.setHeight()`.
 - Numbers in labels and tooltips are formatted for the user's interface language with `Intl.NumberFormat`.
 
 **ECharts**
@@ -391,6 +433,10 @@ The extension works with no configuration; these optional settings in `LocalSett
 | `$wgInPagePlotsDefaultHeight` | `400` | Height in pixels when a tag gives none |
 | `$wgInPagePlotsDataTable` | `'collapsed'` | Default for the `table` attribute: `collapsed`, `open` or `none` |
 | `$wgInPagePlotsDefaultMode` | `'auto'` | Default for the `mode` attribute: `auto`, `light` or `dark` |
+| `$wgInPagePlotsDefaultSliceLabels` | `'auto'` | Default for the `slicelabels` attribute: `yes`, `no` or `auto` |
+| `$wgInPagePlotsDefaultLabelsInside` | `'auto'` | Default for the `labelsinside` attribute: `yes`, `no` or `auto` |
+
+The last two also accept `true` and `false` for `yes` and `no`; any other value counts as `auto`. `$wgInPagePlotsDefaultLabelsInside = 'no'` puts all slice labels outside, as before these attributes existed.
 
 Changing `$wgInPagePlotsRenderer` or the palette takes effect on a page when its parser cache entry is renewed; pages can be purged to apply it at once.
 
@@ -415,6 +461,7 @@ None of these block v1, but each needs to be stated in the documentation.
 | Script size | The ECharts build is several hundred kilobytes before compression | Custom build with only the needed parts; loaded only on pages with a chart; cached by the browser |
 | Drawn in the browser | Search engines, page previews and exports to PDF without JavaScript see the data table, not the chart | Data table always present in the HTML |
 | Dense charts on phones | Many series or dozens of categories can be hard to read on a small screen | Narrow-width layout rules; data table; documented |
+| Many labelled slices | `slicelabels="yes"` with many slices makes a tall chart, and past 1200 pixels labels can still overlap | Chart grows only for `yes`; documented |
 | Categories only | Dates in the first column are not spaced by time, so uneven intervals look even | Documented; time axes listed for a later version |
 | VisualEditor | VisualEditor shows the tag as a block it cannot edit visually; it must be edited in source mode | Documented; VisualEditor support listed for a later version |
 | Dark mode | Bars, lines and slices keep their colours on a dark page, and a dark one can be hard to see | Text and axes follow the page, and black shows as light gray; dark palettes listed for a later version |
@@ -439,6 +486,10 @@ Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the 
 - [ ] Pie and donut charts draw, with share percentages in tooltips and labels; `hole` changes the donut's ring.
 - [ ] `explode` pulls out the named slices by `explodeoffset`; an unknown slice label is refused with an error.
 - [ ] `start` and `direction` rotate the first slice to the given angle and order the rest in the given direction.
+- [ ] `slicelabels="yes"` labels every slice, on desktop and at phone width, with no label cut off or overlapping another; the chart grows when needed. `no` shows no labels. `auto` shows no call-outs below 600 pixels.
+- [ ] `labelsinside="yes"` puts labels inside the slices, shortens those that do not fit, and calls out the rest; `no` calls out all of them; `auto` calls out the ones whose full label does not fit.
+- [ ] Inside labels stay readable on light and dark slices, in the dark look and in print; pulled-out slices take their labels with them.
+- [ ] Hiding a slice with the legend places the remaining labels anew.
 - [ ] `shadow` draws a soft shadow under the slices, in the SVG output and in print.
 - [ ] Comment lines starting with `#` are ignored; a line starting with `@` is refused as reserved; quoted labels starting with `#` or `@` are accepted.
 - [ ] Every `PlotSpec` carries `version: 1`; a `PlotSpec` with a higher version shows the "reload the page" message instead of an error in the console.
@@ -483,6 +534,10 @@ On MediaWiki 1.43, every automated test and all 51 walkthrough checks pass, cove
 
 - Not yet covered: real Safari (WebKit), Firefox and Edge, real phones (phone emulation in Chromium only), and a real screen reader (only the markup it relies on is checked).
 - The walkthrough found one bug that the other tests could not: the script module declared a dependency on a module that does not exist, so no chart was drawn on a real wiki. It is fixed.
+
+**Status on Dec 29, 2026**
+
+`slicelabels` and `labelsinside` are built. On MediaWiki 1.43, every automated test and all 83 walkthrough checks pass, 29 of them for slice labels, at desktop width, on an emulated iPhone 13 and at 320 pixels. The current stable release has not been tested with them yet.
 
 ## Publishing
 

@@ -66,7 +66,7 @@ function lockSelection( chart, indexes ) {
 	} );
 }
 
-/** The charts on the page: { el, mode, chart, color, colors } */
+/** The charts on the page: { el, mode, chart, color, colors, hidden, redraw } */
 const drawn = new Set();
 
 /**
@@ -99,6 +99,13 @@ function applyMode( el, mode, forPrint ) {
  */
 function setColors( item, color ) {
 	const { chart, colors } = item;
+	if ( item.redraw ) {
+		// Labels inside slices have colours of their own.
+		chart.setTheme( theme.getTheme( color ) );
+		item.redraw();
+		chart.getZr().flush();
+		return;
+	}
 	const legend = ( chart.getOption().legend || [] )[ 0 ] || {};
 	const selected = legend.selected || {};
 	chart.setTheme( theme.getTheme( color ) );
@@ -154,30 +161,50 @@ function drawChart( el, echarts, env ) {
 	}
 
 	const mode = spec.options.mode;
-	const item = { el, mode, color: applyMode( el, mode, env.forPrint ), colors: null };
+	const item = { el, mode, color: applyMode( el, mode, env.forPrint ), colors: null, hidden: [], redraw: null };
+	const isPie = spec.data.layout === 'labelvalue';
+	const baseHeight = el.clientHeight;
 	let chart;
 	let narrow = null;
 	let width = 0;
+	/**
+	 * @param {Object} how { still: without animation, merge: keep the chart's
+	 *  state, keepHeight: do not make the chart shorter }
+	 */
+	const redraw = ( how ) => {
+		const option = build( spec, {
+			narrow,
+			width,
+			height: how.keepHeight ? el.clientHeight : baseHeight,
+			lang: env.lang,
+			reducedMotion: env.reducedMotion || how.still,
+			fontFamily: env.fontFamily,
+			color: item.color,
+			hidden: item.hidden,
+			setHeight: ( height ) => {
+				if ( height !== el.clientHeight ) {
+					el.style.height = height + 'px';
+					chart.resize();
+				}
+			},
+			getSliceElement: ( index ) => chart.getModel().getSeriesByIndex( 0 )
+				.getData().getItemGraphicEl( index )
+		} );
+		if ( option.color ) {
+			item.colors = option.color;
+			option.color = theme.getPalette( option.color, item.color );
+		}
+		chart.setOption( option, !how.merge );
+	};
 	const update = () => {
 		const newWidth = el.clientWidth;
 		const isNarrow = common.isNarrow( newWidth );
-		if ( isNarrow !== narrow || ( spec.data.layout === 'labelvalue' && newWidth !== width ) ) {
-			narrow = isNarrow;
-			const option = build( spec, {
-				narrow,
-				width: newWidth,
-				height: el.clientHeight,
-				lang: env.lang,
-				reducedMotion: env.reducedMotion,
-				fontFamily: env.fontFamily
-			} );
-			if ( option.color ) {
-				item.colors = option.color;
-				option.color = theme.getPalette( option.color, item.color );
-			}
-			chart.setOption( option, true );
-		}
+		const isNew = isNarrow !== narrow || ( isPie && newWidth !== width );
+		narrow = isNarrow;
 		width = newWidth;
+		if ( isNew ) {
+			redraw( {} );
+		}
 		chart.resize();
 	};
 	try {
@@ -195,6 +222,14 @@ function drawChart( el, echarts, env ) {
 	item.chart = chart;
 	drawn.add( item );
 
+	if ( isPie ) {
+		item.redraw = () => redraw( { still: true, keepHeight: true } );
+		// With a slice gone, the others are larger and turned.
+		chart.on( 'legendselectchanged', ( event ) => {
+			item.hidden = Object.keys( event.selected ).filter( ( name ) => !event.selected[ name ] );
+			redraw( { merge: true, keepHeight: true } );
+		} );
+	}
 	if ( spec.options.explode !== undefined ) {
 		lockSelection( chart, require( './pie.js' ).explodedIndexes( spec ) );
 	}

@@ -31,7 +31,9 @@ return [
 			AttributeSchema::newCore(
 				$config->get( 'InPagePlotsDefaultHeight' ),
 				$config->get( 'InPagePlotsDataTable' ),
-				$config->get( 'InPagePlotsDefaultMode' )
+				$config->get( 'InPagePlotsDefaultMode' ),
+				$config->get( 'InPagePlotsDefaultSliceLabels' ),
+				$config->get( 'InPagePlotsDefaultLabelsInside' )
 			),
 			[
 				'maxDataPoints' => $config->get( 'InPagePlotsMaxDataPoints' ),

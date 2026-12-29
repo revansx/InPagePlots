@@ -11,7 +11,7 @@ use MediaWiki\Extension\InPagePlots\Layout\LabelValueLayout;
 class PieChart extends AbstractChartType {
 
 	public const PIE_ATTRIBUTES = [
-		'percent', 'explode', 'explodeoffset', 'start', 'direction', 'shadow',
+		'percent', 'slicelabels', 'labelsinside', 'explode', 'explodeoffset', 'start', 'direction', 'shadow',
 	];
 
 	public function getName(): string {
