@@ -133,6 +133,13 @@ for ( const skin of runs( 'desktop' ) ? [ 'chameleon', 'vector-2022' ] : [] ) {
 		el.getAttribute( 'aria-label' ) &&
 		( document.getElementById( el.getAttribute( 'aria-describedby' ) ) || {} ).textContent ) );
 	check( `${ skin }: each chart has role=img, a name and a description`, aria );
+	const descriptions = await page.$$eval( '.ext-inpageplots-chart', ( els ) => els.map( ( el ) => {
+		const id = el.getAttribute( 'aria-describedby' );
+		return document.querySelectorAll( `[id="${ id }"]` ).length === 1 &&
+			el.parentNode.contains( document.getElementById( id ) );
+	} ) );
+	check( `${ skin }: each chart's description is its own`, descriptions.length === DEMO_CHARTS &&
+		descriptions.every( Boolean ), `${ descriptions.filter( Boolean ).length } of ${ descriptions.length }` );
 	const name = await page.$$eval( '.ext-inpageplots-chart', ( els ) => els[ 2 ].getAttribute( 'aria-label' ) );
 	check( `${ skin }: accessible name from type and title`, name === 'Bar chart: Tickets closed per quarter', name );
 
@@ -421,7 +428,8 @@ if ( runs( 'version' ) ) {
 	const log = watch( page );
 	await page.route( /title=InPagePlots_demo/, async ( route ) => {
 		const response = await route.fetch();
-		const body = ( await response.text() ).replace( '{&quot;version&quot;:1,', '{&quot;version&quot;:2,' );
+		// Parsoid writes the quotes in the attribute as they are, the legacy parser as entities
+		const body = ( await response.text() ).replace( /\{(&quot;|")version\1:1,/, '{$1version$1:2,' );
 		await route.fulfill( { response, body } );
 	} );
 	await page.goto( url( DEMO ) );

@@ -513,7 +513,7 @@ Version 1 is done when every item below passes on MediaWiki 1.43 LTS and on the 
 **Automated tests**
 
 - PHPUnit: CSV reading, including quoting, separators, empty cells, comments, reserved lines and malformed rows; the chart-type registry; the attribute schema matching the documented attribute table; each attribute and its validation; each limit; `PlotSpec` contents; renderer selection; escaping in the data table.
-- Parser tests: tag output for valid charts, error output for invalid ones, tracking categories.
+- PHPUnit integration tests of whole pages: tag output for valid charts, error output for invalid ones, tracking categories. Error boxes, the per-page limit and the chart numbering are tested with both the legacy parser and Parsoid. (These replace the parser test file: the markup of core's error box differs between MediaWiki versions, and parser tests compare it exactly.)
 - QUnit: building the ECharts option object from a `PlotSpec` for each chart type and option; the narrow-width layout rules; number formatting; escaping in tooltips and labels.
 - Code style: MediaWiki's standard PHP and JavaScript lint configurations.
 - Browser walkthrough (`tests/e2e/`): headless Chromium through Playwright, against a wiki with the test pages in `tests/e2e/pages/`. It checks the acceptance criteria that need a browser, on Chameleon and Vector 2022, in iPhone and Android phone emulation, without JavaScript, and with fifty charts on a phone with the CPU slowed 4×. It saves nothing to the wiki.
@@ -538,6 +538,13 @@ On MediaWiki 1.43, every automated test and all 51 walkthrough checks pass, cove
 **Status on Dec 29, 2026**
 
 `slicelabels` and `labelsinside` are built. On MediaWiki 1.43, every automated test and all 83 walkthrough checks pass, 29 of them for slice labels, at desktop width, on an emulated iPhone 13 and at 320 pixels. The current stable release has not been tested with them yet.
+
+**Version 0.1.1, Dec 29, 2026**
+
+Fixes the chart count under Parsoid, the default parser from MediaWiki 1.47. The count was kept in the `ParserOutput`, which Parsoid replaces for every tag, so every chart's description had the same ID and the per-page limit was never applied. It is now kept per parser and restarted when the parser starts a new page.
+
+- MediaWiki 1.43.15 (meza, Semantic MediaWiki, Chameleon and Vector 2022): PHPUnit and all 85 walkthrough checks pass. All but the fifty-chart checks were also run, and pass, with pages rendered by Parsoid.
+- MediaWiki 1.47.2: PHPUnit passes, and so do the desktop, slice label, no-JavaScript, version and escaping parts of the walkthrough, on Vector 2022 with a stand-in for the SMW query. Not yet tested there: Semantic MediaWiki itself and Chameleon.
 
 ## Publishing
 

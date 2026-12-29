@@ -14,7 +14,7 @@ Q4 2026,18,13
 
 The extension needs no configuration, no database tables and no server software beyond MediaWiki. No editor input is ever run as code.
 
-> **Status:** in development (0.1.0). Not yet compatible with, or a drop-in replacement for, the archived Graph extension: `<graph>` charts must be rewritten.
+> **Status:** in development (0.1.1). Not yet compatible with, or a drop-in replacement for, the archived Graph extension: `<graph>` charts must be rewritten.
 
 ## Requirements
 
@@ -77,11 +77,10 @@ composer phpcs                      # PHP code style
 npm run build:echarts               # rebuild resources/lib/echarts/ from the pinned ECharts version
 ```
 
-PHPUnit and the parser tests run from MediaWiki core:
+PHPUnit runs from MediaWiki core:
 
 ```sh
 composer phpunit:entrypoint -- extensions/InPagePlots/tests/phpunit
-php tests/parser/parserTests.php --file=extensions/InPagePlots/tests/parser/inpageplots.txt
 ```
 
 `make ci` runs the whole suite in Docker, the same way GitHub Actions does on every push and pull request. It uses the `build` submodule (docker-compose-ci). `make composer-phan` runs Phan static analysis. Without Docker, run it directly with `MW_INSTALL_PATH=/path/to/mediawiki php -d memory_limit=4G vendor/bin/phan --allow-polyfill-parser`; it needs no php-ast extension.

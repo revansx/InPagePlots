@@ -1,6 +1,6 @@
 {
 	"name": "InPagePlots",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"author": [
 		"Richard Evans"
 	],
@@ -34,6 +34,7 @@
 		}
 	},
 	"Hooks": {
+		"ParserClearState": "main",
 		"ParserFirstCallInit": "main"
 	},
 	"TrackingCategories": [
