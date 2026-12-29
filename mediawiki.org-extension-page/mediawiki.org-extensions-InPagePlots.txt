@@ -4,13 +4,13 @@
 |type1 = tag
 |type2 =
 |hook1 = ParserFirstCallInit
-|username = <!-- your mediawiki.org user name -->
+|username = Revansx
 |author = Richard Evans
 |description = Adds bar, line, stacked area, pie and donut charts to wiki pages, with the data written in the page as CSV
 |image = InPagePlots bar chart example.png
 |imagesize = 300
-|version = 0.1.0
-|update = 2026-12-21
+|version = 0.1.1
+|update = 2026-12-29
 |version preview =
 |update preview =
 |mediawiki = 1.43+

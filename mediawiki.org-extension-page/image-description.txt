@@ -1,0 +1,5 @@
+== Summary ==
+Example chart drawn by the InPagePlots MediaWiki extension (version 0.1.1) from the wikitext on its extension page. Screenshot of the chart as drawn in a browser.
+
+== Licensing ==
+Own work, released under CC0 1.0 (public domain).

@@ -20,7 +20,7 @@ if ( !WIKI ) {
 }
 const OUT = process.argv[ 2 ];
 if ( !OUT ) {
-	console.error( 'Give the folder to save the images in, for example docs/extension-page/images' );
+	console.error( 'Give the folder to save the images in, for example mediawiki.org-extension-page/images' );
 	process.exit( 1 );
 }
 
